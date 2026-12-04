@@ -1088,10 +1088,10 @@ index 0000000000000000000000000000000000000000..ca9cdb3fe90f1f9224b5ff6afccb8194
 +    }
 +}
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 86e9ddf5732567252d74bb838da9d1617c55c291..74b8a9cad6d3f801c08dbbdcf834b305c5d02d16 100644
+index 1cb01c7d4f35f5acaa20de50cc6b29ae2b4f9432..7a449c33effeff0a765197d6506dc532efa11526 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -2025,7 +2025,18 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -2027,7 +2027,18 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
              case STANDARD -> Explosion.BlockInteraction.DESTROY; // CraftBukkit - handle custom explosion type
          };
          Vec3 center = new Vec3(x, y, z);
@@ -1111,7 +1111,7 @@ index 86e9ddf5732567252d74bb838da9d1617c55c291..74b8a9cad6d3f801c08dbbdcf834b305
          if (configurator != null) configurator.accept(explosion); // Paper - Allow explosions to damage source
          // Sakura start - optimise cannon entities
          if (source != null) {
-@@ -2038,6 +2049,36 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -2040,6 +2051,36 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
              return explosion;
          }
          // CraftBukkit end
@@ -1148,7 +1148,7 @@ index 86e9ddf5732567252d74bb838da9d1617c55c291..74b8a9cad6d3f801c08dbbdcf834b305
          ParticleOptions explosionParticle = explosion.isSmall() ? smallExplosionParticles : largeExplosionParticles;
  
          for (ServerPlayer player : this.players) {
-@@ -2070,7 +2111,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -2072,7 +2113,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
              }
          }
  

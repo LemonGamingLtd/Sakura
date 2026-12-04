@@ -790,10 +790,10 @@ index 0000000000000000000000000000000000000000..350c9910db7c6232ec74d28a66cf364e
 +    }
 +}
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index e179750d82b87ba0457286bca41a9fad79259afb..86e9ddf5732567252d74bb838da9d1617c55c291 100644
+index bf5d7af681b2cc8b7fe0b8893ec539639e18d88d..1cb01c7d4f35f5acaa20de50cc6b29ae2b4f9432 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -1409,10 +1409,17 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1411,10 +1411,17 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          profiler.incrementCounter("tickNonPassenger");
          entity.commonTick();
          final boolean isActive = io.papermc.paper.entity.activation.ActivationRange.checkIfActive(entity); // Paper - EAR 2
@@ -815,7 +815,7 @@ index e179750d82b87ba0457286bca41a9fad79259afb..86e9ddf5732567252d74bb838da9d161
          profiler.pop();
  
          for (Entity passenger : entity.getPassengers()) {
-@@ -2020,6 +2027,11 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -2022,6 +2029,11 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          Vec3 center = new Vec3(x, y, z);
          ServerExplosion explosion = new ServerExplosion(this, source, damageSource, damageCalculator, center, r, fire, blockInteraction);
          if (configurator != null) configurator.accept(explosion); // Paper - Allow explosions to damage source

@@ -51,10 +51,10 @@ index 9ce2d5bcc40dfeee2f9a6912c551b11bc7ada14c..6005c4dcd8f4ebe3cbff78359d2c2de8
          if (packet == null) {
              return;
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index b1f93f43efd15b05ef21e9415bdddd66ede463ff..b0acefd4a09f635f3fc70b6b0e93bb1b5d062572 100644
+index fe654fcdc704ff360d9894662880dca5f2049b20..9d31e8ff86c2b965965c728ae8beba406d8f5abc 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -2853,9 +2853,11 @@ public class ServerGamePacketListenerImpl
+@@ -2863,9 +2863,11 @@ public class ServerGamePacketListenerImpl
                  trackedCount = this.lastSeenMessages.trackedMessagesCount();
              }
  
@@ -70,7 +70,7 @@ index b1f93f43efd15b05ef21e9415bdddd66ede463ff..b0acefd4a09f635f3fc70b6b0e93bb1b
          }
          // Paper end - Ensure that client receives chat packets in the same order that we add into the message signature cache
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index 62f57eb254321902692550d0a86c24292ef9e87d..dc4daf7ec38938942ee0e5f44ed7996d52186bb2 100644
+index bc811d27938f08384066e7eb14015d7594dda552..17c2c3e2be8acfcb6e9afc051a0bad79ea75b2df 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
 @@ -1162,7 +1162,7 @@ public abstract class PlayerList {

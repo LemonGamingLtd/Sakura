@@ -533,10 +533,10 @@ index f3f391ccf9c02aa8122abc80de68317ea87db35d..f16166dd781f70d159a3120017f1ae03
                  if (visibleToPlayer && !player.getBukkitEntity().canSee(this.entity.getBukkitEntity())) { // Paper - only consider hits
                      visibleToPlayer = false;
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index f44230b9ad2a6f21271e04aee754ce903900a77e..e179750d82b87ba0457286bca41a9fad79259afb 100644
+index 7450df8cf04924cab9aa0a211656c0ddbb2ef229..bf5d7af681b2cc8b7fe0b8893ec539639e18d88d 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -2031,6 +2031,24 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -2033,6 +2033,24 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          for (ServerPlayer player : this.players) {
              if (player.distanceToSqr(center) < 4096.0) {
                  Optional<Vec3> playerKnockback = Optional.ofNullable(explosion.getHitPlayers().get(player));
@@ -562,7 +562,7 @@ index f44230b9ad2a6f21271e04aee754ce903900a77e..e179750d82b87ba0457286bca41a9fad
                      .send(
                          new ClientboundExplodePacket(
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 0b9268ee1bf0932179f0a92e06b20aff9e69caa7..cb5ae1d92fc1e9bd277143de9f4f0522a4ddbdff 100644
+index 56c14cfd10646f76645694d8225cd6654f3556ee..ec567702e2194c8f2c06840779be9724461e5ff7 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
 @@ -477,6 +477,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc

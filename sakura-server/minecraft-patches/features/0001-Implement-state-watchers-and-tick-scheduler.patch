@@ -765,10 +765,10 @@ index 0000000000000000000000000000000000000000..fc3bbf153907fbc0b6b5eb8f43f79a9e
 +    }
 +}
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 761412d19d90be9a3a607a6bf01bcf9e707b68df..7951671a48d3b5f8216c15dc06380bcbf975e3fa 100644
+index d17b2d3a70d625fdb87f9b13d41bbe1b1f707c21..a34e4b25fa2088dc53aaa9cacd3f8219c317d1cd 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1838,6 +1838,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1840,6 +1840,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
              profiler.pop();
              profiler.pop();
              level.explosionDensityCache.clear(); // Paper - Optimize explosions
@@ -777,10 +777,10 @@ index 761412d19d90be9a3a607a6bf01bcf9e707b68df..7951671a48d3b5f8216c15dc06380bcb
          this.isIteratingOverLevels = false; // Paper - Throw exception on world create while being ticked
  
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 19ae0bb39f875ba3d63ba65612e0ee1b2592ffeb..f44230b9ad2a6f21271e04aee754ce903900a77e 100644
+index 646bf6038fcec2cf57c28cf7d29a1c3d9c2ac489..7450df8cf04924cab9aa0a211656c0ddbb2ef229 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -744,6 +744,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -746,6 +746,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          this.chunkDataController = new ca.spottedleaf.moonrise.patches.chunk_system.io.datacontroller.ChunkDataController((ServerLevel)(Object)this, this.chunkTaskScheduler);
          // Paper end - rewrite chunk system
          this.getCraftServer().addWorld(this.getWorld()); // CraftBukkit

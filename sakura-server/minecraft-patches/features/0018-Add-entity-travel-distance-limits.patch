@@ -5,10 +5,10 @@ Subject: [PATCH] Add entity travel distance limits
 
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 74b8a9cad6d3f801c08dbbdcf834b305c5d02d16..860c601e1fa12d9164709476a6815f9ae9c084be 100644
+index 7a449c33effeff0a765197d6506dc532efa11526..2b336a42f7cb5d728c9132ed48405d173aff5512 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -1420,6 +1420,11 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1422,6 +1422,11 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
              } else {entity.inactiveTick();} // Paper - EAR 2
          }
          // Sakura end - optimise cannon entities

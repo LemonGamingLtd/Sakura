@@ -5,7 +5,7 @@ Subject: [PATCH] Cache attributes and watch equipment changes
 
 
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 5560ecd08634eabbe65b81e9649776e32bb0ca6e..85cb0c06ad14d2d933c2aa0c46037a7172355cef 100644
+index 2797ad56f916163ea0778178adead4e7992cbbe8..75d00409c3b0b7d93eb5e145f16ef0617f598c76 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
 @@ -365,6 +365,13 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
@@ -44,7 +44,7 @@ index 5560ecd08634eabbe65b81e9649776e32bb0ca6e..85cb0c06ad14d2d933c2aa0c46037a71
      }
  
      private static float computeModifiedFriction(final float friction, final float modifier) {
-@@ -3165,7 +3178,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3166,7 +3179,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
  
      @Override
      public double getDefaultGravity() {
@@ -53,7 +53,7 @@ index 5560ecd08634eabbe65b81e9649776e32bb0ca6e..85cb0c06ad14d2d933c2aa0c46037a71
      }
  
      @Override
-@@ -3264,7 +3277,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3265,7 +3278,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
      protected void travelInWater(final Vec3 input, final double baseGravity, final boolean isFalling, final double oldY) {
          float slowDown = this.isSprinting() ? 0.9F : this.getWaterSlowDown();
          float speed = 0.02F;
@@ -62,7 +62,7 @@ index 5560ecd08634eabbe65b81e9649776e32bb0ca6e..85cb0c06ad14d2d933c2aa0c46037a71
          if (!this.onGround()) {
              waterWalker *= 0.5F;
          }
-@@ -3547,7 +3560,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3548,7 +3561,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                  }
              }
  
@@ -76,7 +76,7 @@ index 5560ecd08634eabbe65b81e9649776e32bb0ca6e..85cb0c06ad14d2d933c2aa0c46037a71
              if (this.tickCount % 20 == 0) {
                  this.getCombatTracker().recheckStatus();
              }
-@@ -3825,7 +3843,11 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3826,7 +3844,11 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
              this.lerpHeadSteps--;
          }
  
@@ -89,7 +89,7 @@ index 5560ecd08634eabbe65b81e9649776e32bb0ca6e..85cb0c06ad14d2d933c2aa0c46037a71
          Vec3 movement = this.getDeltaMovement();
          double dx = movement.x;
          double dy = movement.y;
-@@ -5095,7 +5117,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -5096,7 +5118,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
  
      @Override
      public boolean isTransmittingWaypoint() {
