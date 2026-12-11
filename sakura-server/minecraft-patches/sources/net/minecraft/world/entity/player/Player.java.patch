@@ -190,7 +190,7 @@
                  }
 @@ -1765,6 +_,11 @@
      }
-
+ 
      private static void sendSoundEffect(Player fromEntity, double x, double y, double z, SoundEvent soundEffect, SoundSource soundCategory, float volume, float pitch) {
 +        // Sakura start - old combat sounds and particles
 +        if (fromEntity.level().sakuraConfig().players.combat.oldSoundsAndParticleEffects) {

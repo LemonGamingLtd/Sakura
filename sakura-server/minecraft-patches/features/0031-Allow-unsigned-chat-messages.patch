@@ -23,10 +23,10 @@ index 9395c6a58ba37fb00c492065b8045f54de0a2246..bdbc15d949ae764f99e79530eec07d0e
  
                  if (unpacked.hasExpiredServer(Instant.now())) {
 diff --git a/net/minecraft/server/network/ServerCommonPacketListenerImpl.java b/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
-index 9ce2d5bcc40dfeee2f9a6912c551b11bc7ada14c..6005c4dcd8f4ebe3cbff78359d2c2de8056b6325 100644
+index be91e7125578d79e8cc7ebb38f2a87487f2f8cfe..db162b08a15fa907c37cd4eab436a4354f39cabc 100644
 --- a/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
-@@ -300,11 +300,22 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
+@@ -321,11 +321,22 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
          this.connection.flushChannel();
      }
  
@@ -51,10 +51,10 @@ index 9ce2d5bcc40dfeee2f9a6912c551b11bc7ada14c..6005c4dcd8f4ebe3cbff78359d2c2de8
          if (packet == null) {
              return;
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index fe654fcdc704ff360d9894662880dca5f2049b20..9d31e8ff86c2b965965c728ae8beba406d8f5abc 100644
+index 4df33dcd7178c32859e5821c6114019518f562be..d7f61e461e8e9f1ccc7293b59eb5da5e61d271ff 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -2863,9 +2863,11 @@ public class ServerGamePacketListenerImpl
+@@ -2867,9 +2867,11 @@ public class ServerGamePacketListenerImpl
                  trackedCount = this.lastSeenMessages.trackedMessagesCount();
              }
  
@@ -70,10 +70,10 @@ index fe654fcdc704ff360d9894662880dca5f2049b20..9d31e8ff86c2b965965c728ae8beba40
          }
          // Paper end - Ensure that client receives chat packets in the same order that we add into the message signature cache
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index bc811d27938f08384066e7eb14015d7594dda552..17c2c3e2be8acfcb6e9afc051a0bad79ea75b2df 100644
+index 8a6e3dee078ec943ec191ef6b0a4ceaafc3a24e9..5278bfb47439e565276f2d0e92631162d1737d52 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -1162,7 +1162,7 @@ public abstract class PlayerList {
+@@ -1171,7 +1171,7 @@ public abstract class PlayerList {
      }
  
      public boolean verifyChatTrusted(final PlayerChatMessage message) {

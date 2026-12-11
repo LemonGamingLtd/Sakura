@@ -181,7 +181,7 @@ index fd8227022d6dd8438ea6764bf1f5646e16394af7..da5b25bc2570e3df80362b18fe2db964
 @@ -55,6 +55,31 @@ public abstract class BlockEntity implements DebugValueSource, TypedInstance<Blo
      private DataComponentMap components = DataComponentMap.EMPTY;
      public boolean real = true; // Paper - mark block entities that aren't actually in the level
-
+ 
 +    // Sakura start - optimise hopper ticking
 +    private boolean blockEntityTicking = true;
 +    private int idleTickCount = 0;

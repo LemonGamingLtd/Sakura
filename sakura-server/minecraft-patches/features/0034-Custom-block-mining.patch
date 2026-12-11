@@ -5,7 +5,7 @@ Subject: [PATCH] Custom block mining
 
 
 diff --git a/net/minecraft/server/level/ServerPlayerGameMode.java b/net/minecraft/server/level/ServerPlayerGameMode.java
-index 81487e9840845de76f58e83cc57b173b5945bab4..e0bd537d99264aa886d50e099bc7ae9c4a682002 100644
+index 0ed50d2c0a90dbece83b6aded47f2d56723c9df8..5958bbf87761fe0d65415dfb33dd867b9b91feb4 100644
 --- a/net/minecraft/server/level/ServerPlayerGameMode.java
 +++ b/net/minecraft/server/level/ServerPlayerGameMode.java
 @@ -54,9 +54,11 @@ public class ServerPlayerGameMode {
@@ -28,7 +28,7 @@ index 81487e9840845de76f58e83cc57b173b5945bab4..e0bd537d99264aa886d50e099bc7ae9c
          if (this.hasDelayedDestroy) {
              BlockState blockState = this.level.getBlockStateIfLoaded(this.delayedDestroyPos); // Paper - Don't allow digging into unloaded chunks
              if (blockState == null || blockState.isAir()) { // Paper - Don't allow digging into unloaded chunks
-@@ -204,6 +207,7 @@ public class ServerPlayerGameMode {
+@@ -206,6 +209,7 @@ public class ServerPlayerGameMode {
              this.debugLogging(pos, false, sequence, "too high");
          } else {
              if (action == ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK) {

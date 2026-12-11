@@ -1,16 +1,16 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: g0dzcsgo <xdfelgen@gmail.com>
-Date: Wed, 20 May 2026 12:10:21 +0200
+Date: Fri, 11 Dec 2026 11:02:53 +0100
 Subject: [PATCH] Implement native item stacking
 
 
 diff --git a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-index 014f8488af19ba4c95365d6867784e76406c9165..dcd92dbea80a2f8af12e60a5a95158329889faf6 100644
+index 9ac126b51a739782c76b77676c2a64f417bf1860..10fa4cf25248708297140a81251a416073d214de 100644
 --- a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-@@ -395,4 +395,15 @@ public class GlobalConfiguration extends ConfigurationPart {
-     public class UpdateChecker extends ConfigurationPart {
-         public boolean enabled = true;
+@@ -789,4 +789,15 @@ public class GlobalConfiguration extends ConfigurationPart {
+             });
+         }
      }
 +    // Citrus start - Native item stacking
 +    public ItemStacking itemStacking;

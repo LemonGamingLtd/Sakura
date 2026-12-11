@@ -1,18 +1,18 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: g0dzcsgo <xdfelgen@gmail.com>
-Date: Wed, 20 May 2026 12:10:21 +0200
+Date: Fri, 11 Dec 2026 11:02:53 +0100
 Subject: [PATCH] Implement native item stacking
 
 
 diff --git a/net/minecraft/world/entity/item/ItemEntity.java b/net/minecraft/world/entity/item/ItemEntity.java
-index 23fc6cc98c9c59965b12bc457f5389399f7bcb7d..895043de7f0b3b5c7f15efe9e83750d536bce04f 100644
+index 47f769f04795bbaf09cac893bfa4a18bf31da23b..2c4174cb2754866f04368eb1b5f4ffb36cfce692 100644
 --- a/net/minecraft/world/entity/item/ItemEntity.java
 +++ b/net/minecraft/world/entity/item/ItemEntity.java
 @@ -248,7 +248,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
  
      private void mergeWithNeighbours() {
          if (this.isMergable()) {
--            double radius = this.level().spigotConfig.itemMerge; // Spigot
+-            double radius = this.level().paperConfig().entities.behavior.mergeRadius.item; // Spigot
 +            double radius = getMergeRadius(this.level()); // Spigot // Citrus - Native item stacking
              for (ItemEntity entity : this.level()
                  .getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(radius, this.level().paperConfig().entities.behavior.onlyMergeItemsHorizontally ? 0 : radius - 0.5D, radius), other -> other != this && other.isMergable())) { // Spigot // Paper - configuration to only merge items horizontally
@@ -49,7 +49,7 @@ index 23fc6cc98c9c59965b12bc457f5389399f7bcb7d..895043de7f0b3b5c7f15efe9e83750d5
          toItem.setItem(newToStack);
      }
  
-@@ -311,11 +311,31 @@ public class ItemEntity extends Entity implements TraceableEntity {
+@@ -311,12 +311,33 @@ public class ItemEntity extends Entity implements TraceableEntity {
          // CraftBukkit end
          merge(toItem, toStack, fromStack);
          toItem.pickupDelay = Math.max(toItem.pickupDelay, fromItem.pickupDelay);
@@ -59,10 +59,11 @@ index 23fc6cc98c9c59965b12bc457f5389399f7bcb7d..895043de7f0b3b5c7f15efe9e83750d5
              fromItem.discard(org.bukkit.event.entity.EntityRemoveEvent.Cause.MERGE); // CraftBukkit - add Bukkit remove cause
          }
      }
+ 
 +    // Citrus start - Native item stacking
 +    private static double getMergeRadius(Level level) {
 +        io.papermc.paper.configuration.GlobalConfiguration.ItemStacking itemStacking = io.papermc.paper.configuration.GlobalConfiguration.get().itemStacking;
-+        return itemStacking.enabled ? itemStacking.mergeRadius : level.spigotConfig.itemMerge;
++        return itemStacking.enabled ? itemStacking.mergeRadius : level.paperConfig().entities.behavior.mergeRadius.item;
 +    }
 +
 +    private static int getMaxStackSize(ItemStack itemStack) {
@@ -79,11 +80,12 @@ index 23fc6cc98c9c59965b12bc457f5389399f7bcb7d..895043de7f0b3b5c7f15efe9e83750d5
 +        return itemStacking.enabled && itemStacking.resetDespawnTimerOnMerge;
 +    }
 +    // Citrus end - Native item stacking
- 
++
      @Override
      public boolean fireImmune() {
+         return !this.getItem().canBeHurtBy(this.damageSources().inFire()) || super.fireImmune();
 diff --git a/net/minecraft/world/level/block/entity/HopperBlockEntity.java b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
-index 0e4f1e4fb127eab95c646b7d1f63d990752f7c68..9b9ac4163aa9446601f5b1170cf0694df3b94c8c 100644
+index c20db83603800d06af8c3cab4857271ca7f7f3f7..13ddb637849ccd91b4c6d30433012b1bd5eb3e1f 100644
 --- a/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 @@ -710,9 +710,10 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen

@@ -1,18 +1,18 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: g0dzcsgo <xdfelgen@gmail.com>
-Date: Sat, 31 Oct 2026 10:03:03 +0100
+From: Nahuel Dolores <contact@nahu.me>
+Date: Fri, 11 Dec 2026 11:19:33 +0100
 Subject: [PATCH] Custom block engine
 
 
 diff --git a/net/minecraft/core/particles/BlockParticleOption.java b/net/minecraft/core/particles/BlockParticleOption.java
-index ba47cd02f74ced7f1b8b331344a9bfdc00c17787..ff7632220344a5c7a5dbe9d290c7759e1a8d2b28 100644
+index 55b8f3d4694d8a901616add583943f8f3a616889..a8d87f345a1b9c26ab9a0d8e00fc3ead82036028 100644
 --- a/net/minecraft/core/particles/BlockParticleOption.java
 +++ b/net/minecraft/core/particles/BlockParticleOption.java
-@@ -21,7 +21,7 @@ public class BlockParticleOption implements ParticleOptions {
+@@ -20,7 +20,7 @@ public class BlockParticleOption implements ParticleOptions {
      }
  
      public static StreamCodec<? super RegistryFriendlyByteBuf, BlockParticleOption> streamCodec(final ParticleType<BlockParticleOption> type) {
--        return ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY).map(state -> new BlockParticleOption(type, state), o -> o.state);
+-        return Block.BLOCK_STATE_REGISTRY_STREAM_CODEC.map(state -> new BlockParticleOption(type, state), o -> o.state);
 +        return ltd.lemongaming.citrus.block.ClientBlockStates.STREAM_CODEC.map(state -> new BlockParticleOption(type, state), o -> o.state); // Citrus - custom blocks
      }
  
@@ -37,49 +37,66 @@ index 61394351fa87314507a040f3db3f3d504245c3d9..ef2b200c01fa4fd64973ec51a8a5f7b8
          }
  
 diff --git a/net/minecraft/network/codec/ByteBufCodecs.java b/net/minecraft/network/codec/ByteBufCodecs.java
-index 07d06eaea3ab06b021f292800e6e18dbe07e99d4..937d5ac2526f30aabcba2335e11f1f1460b1dff4 100644
+index 61ba0cab8f7228905f4c6d195b33287dbfb2c2d0..da3a1ed99d7ba4bac1ea195271068251f4afaa1e 100644
 --- a/net/minecraft/network/codec/ByteBufCodecs.java
 +++ b/net/minecraft/network/codec/ByteBufCodecs.java
-@@ -755,6 +755,7 @@ public interface ByteBufCodecs {
-     private static <T, R> StreamCodec<RegistryFriendlyByteBuf, R> registry(
-         final ResourceKey<? extends Registry<T>> registryKey, final Function<Registry<T>, IdMap<R>> mapExtractor
-     ) {
-+        final boolean blockRegistry = registryKey.equals(net.minecraft.core.registries.Registries.BLOCK); // Citrus - custom blocks
-         return new StreamCodec<RegistryFriendlyByteBuf, R>() {
-             private IdMap<R> getRegistryOrThrow(final RegistryFriendlyByteBuf input) {
-                 return mapExtractor.apply(input.registryAccess().lookupOrThrow(registryKey));
-@@ -767,7 +768,8 @@ public interface ByteBufCodecs {
-             }
+@@ -779,20 +779,34 @@ public interface ByteBufCodecs {
+     }
  
+     static <T> StreamCodec<RegistryFriendlyByteBuf, T> registry(final ResourceKey<? extends Registry<T>> registryKey) {
++        final boolean blockRegistry = registryKey.equals(net.minecraft.core.registries.Registries.BLOCK); // Citrus - custom blocks
+         return new ByteBufCodecs.RegistryEntryStreamCodec<T>() {
              @Override
--            public void encode(final RegistryFriendlyByteBuf output, final R value) {
-+            public void encode(final RegistryFriendlyByteBuf output, R value) { // Citrus - custom blocks
-+                if (blockRegistry) value = ltd.lemongaming.citrus.block.ClientBlockStates.registryValue(value); // Citrus - custom blocks
-                 int id = this.getRegistryOrThrow(output).getIdOrThrow(value);
-                 VarInt.write(output, id);
+             protected IdMap<T> getRegistryOrThrow(final IdMapProvider input) {
+                 return input.idMapOrThrow(registryKey);
              }
++            // Citrus start - custom blocks
++            @Override
++            public void encode(final RegistryFriendlyByteBuf output, final T value) {
++                super.encode(output, !blockRegistry ? value : ltd.lemongaming.citrus.block.ClientBlockStates.registryValue(value));
++            }
++            // Citrus end - custom blocks
+         };
+     }
+ 
+     static <T> StreamCodec<RegistryFriendlyByteBuf, Holder<T>> holderRegistry(final ResourceKey<? extends Registry<T>> registryKey) {
++        final boolean blockRegistry = registryKey.equals(net.minecraft.core.registries.Registries.BLOCK); // Citrus - custom blocks
+         return new ByteBufCodecs.RegistryEntryStreamCodec<Holder<T>>() {
+             @Override
+             protected IdMap<Holder<T>> getRegistryOrThrow(final IdMapProvider input) {
+                 return input.idHolderMapOrThrow(registryKey);
+             }
++            // Citrus start - custom blocks
++            @Override
++            public void encode(final RegistryFriendlyByteBuf output, final Holder<T> value) {
++                super.encode(output, !blockRegistry ? value : ltd.lemongaming.citrus.block.ClientBlockStates.registryValue(value));
++            }
++            // Citrus end - custom blocks
+         };
+     }
+ 
 diff --git a/net/minecraft/network/protocol/game/ClientboundAddTransientBlockPacket.java b/net/minecraft/network/protocol/game/ClientboundAddTransientBlockPacket.java
-index 626e5da796b0629137b9296b2efd4a89f2983b22..bcc8bc125d70c9210cc918f96db65e76af17f92a 100644
+index bf9500853b4cb22b928f8f565b4ae9556c2fd147..6e251e5c575efa19498e054a3e7892714e2057bc 100644
 --- a/net/minecraft/network/protocol/game/ClientboundAddTransientBlockPacket.java
 +++ b/net/minecraft/network/protocol/game/ClientboundAddTransientBlockPacket.java
-@@ -28,7 +28,7 @@ public class ClientboundAddTransientBlockPacket implements Packet<ClientGamePack
+@@ -27,7 +27,7 @@ public class ClientboundAddTransientBlockPacket implements Packet<ClientGamePack
  
      private void write(final RegistryFriendlyByteBuf output) {
          output.writeBlockPos(this.pos);
--        ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY).encode(output, this.blockState);
+-        Block.BLOCK_STATE_REGISTRY_STREAM_CODEC.encode(output, this.blockState);
 +        ltd.lemongaming.citrus.block.ClientBlockStates.STREAM_CODEC.encode(output, this.blockState); // Citrus - custom blocks
      }
  
      @Override
 diff --git a/net/minecraft/network/protocol/game/ClientboundBlockUpdatePacket.java b/net/minecraft/network/protocol/game/ClientboundBlockUpdatePacket.java
-index 838b1e38ae2d84576014a00ac293867f75b943e3..46f3d390d35894cf322d62e053fb1068ca81f3d7 100644
+index 6524073b6cd83b47c0077cf29b8923b6dd74300a..aa43acce9b84a99fa797a06b740fa037c31e0dd5 100644
 --- a/net/minecraft/network/protocol/game/ClientboundBlockUpdatePacket.java
 +++ b/net/minecraft/network/protocol/game/ClientboundBlockUpdatePacket.java
-@@ -14,7 +14,7 @@ public class ClientboundBlockUpdatePacket implements Packet<ClientGamePacketList
+@@ -13,7 +13,7 @@ public class ClientboundBlockUpdatePacket implements Packet<ClientGamePacketList
      public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundBlockUpdatePacket> STREAM_CODEC = StreamCodec.composite(
          BlockPos.STREAM_CODEC,
          ClientboundBlockUpdatePacket::getPos,
--        ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY),
+-        Block.BLOCK_STATE_REGISTRY_STREAM_CODEC,
 +        ltd.lemongaming.citrus.block.ClientBlockStates.STREAM_CODEC, // Citrus - custom blocks
          ClientboundBlockUpdatePacket::getBlockState,
          ClientboundBlockUpdatePacket::new
@@ -111,14 +128,14 @@ index a66d8fe21b7c162340ea2f6ac0b02de6093ad3b8..dfb471167c57bbbea6b8d2011a291cbf
      }
  
 diff --git a/net/minecraft/network/syncher/EntityDataSerializers.java b/net/minecraft/network/syncher/EntityDataSerializers.java
-index 9b5e87602c80e300353f7fa18ca0de524db4b4b2..453c99948150585cc4ab6406b6a8c24aa516d359 100644
+index d5134295ae12dc31638b1a693da3968e2c785dc2..453c99948150585cc4ab6406b6a8c24aa516d359 100644
 --- a/net/minecraft/network/syncher/EntityDataSerializers.java
 +++ b/net/minecraft/network/syncher/EntityDataSerializers.java
 @@ -88,12 +88,12 @@ public class EntityDataSerializers {
              return value.copy();
          }
      };
--    public static final EntityDataSerializer<BlockState> BLOCK_STATE = EntityDataSerializer.forValueType(ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY));
+-    public static final EntityDataSerializer<BlockState> BLOCK_STATE = EntityDataSerializer.forValueType(Block.BLOCK_STATE_REGISTRY_STREAM_CODEC);
 +    public static final EntityDataSerializer<BlockState> BLOCK_STATE = EntityDataSerializer.forValueType(ltd.lemongaming.citrus.block.ClientBlockStates.STREAM_CODEC); // Citrus - custom blocks
      private static final StreamCodec<ByteBuf, Optional<BlockState>> OPTIONAL_BLOCK_STATE_CODEC = new StreamCodec<ByteBuf, Optional<BlockState>>() {
          @Override
@@ -130,19 +147,19 @@ index 9b5e87602c80e300353f7fa18ca0de524db4b4b2..453c99948150585cc4ab6406b6a8c24a
                  VarInt.write(output, 0);
              }
 diff --git a/net/minecraft/server/Bootstrap.java b/net/minecraft/server/Bootstrap.java
-index 8485cd64cc47e7d8b5499b90ec6bf4dd13791d22..34a6fe5a8c064b0f388a5ff9a425595190402bef 100644
+index b78f8233dc35205f98ec9d1ba9eeb3e477ce6f7e..9984d33343e9dfaaafb992cef54805b150462517 100644
 --- a/net/minecraft/server/Bootstrap.java
 +++ b/net/minecraft/server/Bootstrap.java
-@@ -44,6 +44,7 @@ public class Bootstrap {
-         if (!isBootstrapped) {
+@@ -46,6 +46,7 @@ public class Bootstrap {
              isBootstrapped = true;
              Instant start = Instant.now();
+             SystemReport.setVersionDetails(SharedConstants.getCurrentVersion().name(), SharedConstants.getCurrentVersion().id(), "MC_DEBUG_");
 +            ltd.lemongaming.citrus.block.CitrusCustomBlocks.install(); // Citrus - custom blocks
              io.papermc.paper.plugin.entrypoint.LaunchEntryPointHandler.enterBootstrappers(); // Paper - Entrypoint for bootstrapping
              if (BuiltInRegistries.REGISTRY.keySet().isEmpty()) {
                  throw new IllegalStateException("Unable to load registries");
-@@ -58,6 +59,7 @@ public class Bootstrap {
-             DispenseItemBehavior.bootStrap();
+@@ -59,6 +60,7 @@ public class Bootstrap {
+             EntitySelectorOptions.bootStrap();
              CauldronInteractions.bootStrap();
              BuiltInRegistries.bootStrap(io.papermc.paper.world.worldgen.OptionallyFlatBedrockCondition::bootstrap); // Paper - Flat bedrock generator settings
 +            ltd.lemongaming.citrus.block.CitrusCustomBlocks.bake(); // Citrus - custom blocks
@@ -162,10 +179,10 @@ index 2ddd71cce36c3b4ce80dde2b19177896f3d93f91..5409cb0f9be741975bbbd84109fb1d7e
                  ids.add(registry.getId(holder.value()));
              }
 diff --git a/net/minecraft/world/entity/item/FallingBlockEntity.java b/net/minecraft/world/entity/item/FallingBlockEntity.java
-index 1d2a4d9fa9293ceda3f720e9e46a5f6b21027ff9..841a7f12fc880be8ff3fabc69ba43369a18eeedf 100644
+index 62859d6d02920e8a70b72c414aa3870ac4007a70..87436279b42a88a7c27a5bc7ada475d035209fca 100644
 --- a/net/minecraft/world/entity/item/FallingBlockEntity.java
 +++ b/net/minecraft/world/entity/item/FallingBlockEntity.java
-@@ -551,7 +551,7 @@ public class FallingBlockEntity extends Entity implements me.samsuik.sakura.enti
+@@ -546,7 +546,7 @@ public class FallingBlockEntity extends Entity implements me.samsuik.sakura.enti
  
      @Override
      public Packet<ClientGamePacketListener> getAddEntityPacket(final ServerEntity serverEntity) {
@@ -175,10 +192,10 @@ index 1d2a4d9fa9293ceda3f720e9e46a5f6b21027ff9..841a7f12fc880be8ff3fabc69ba43369
  
      @Override
 diff --git a/net/minecraft/world/level/block/Blocks.java b/net/minecraft/world/level/block/Blocks.java
-index 71ff3e831bbe4c49e946664c7ca22634a4e9fecc..69702ab8499443679c6ea4400ec7f5bfc78a906f 100644
+index d52e16f9d785983901fc423cad7135e086ac249c..c462a93c952c242d740c02089e116976db9cbcfb 100644
 --- a/net/minecraft/world/level/block/Blocks.java
 +++ b/net/minecraft/world/level/block/Blocks.java
-@@ -5936,6 +5936,7 @@ public class Blocks {
+@@ -5897,6 +5897,7 @@ public class Blocks {
      }
  
      static {
@@ -203,10 +220,10 @@ index 921081dc4f8374bd6eb3a1e6d29fa50f6c420efd..24964dd60a8e8990ce8ae16f641ec7b6
          either -> either.map(Block::defaultBlockState, f -> (BlockState)f),
          state -> state == state.getBlock().defaultBlockState() ? Either.left(state.getBlock()) : Either.right(state)
 diff --git a/net/minecraft/world/level/chunk/PalettedContainer.java b/net/minecraft/world/level/chunk/PalettedContainer.java
-index d564338ddc3dc13f0d11a18e26ea36e1f9343745..75792ed7f56bdbb92707305f289d9882d84e643e 100644
+index b55561ece7d848f543cf825e96e9972dda0099d8..46dcbe3b002d53bd26dfa228416fac32ce6370c6 100644
 --- a/net/minecraft/world/level/chunk/PalettedContainer.java
 +++ b/net/minecraft/world/level/chunk/PalettedContainer.java
-@@ -518,11 +518,31 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
+@@ -574,11 +574,31 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
              }
          }
  

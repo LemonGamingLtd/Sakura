@@ -538,7 +538,7 @@ index cae655f63223374d81361b2b084b2bc73cc73cca..216690732efce08c57e999a8501624e6
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -2046,7 +2046,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          Optional<Holder<SoundEvent>> effectiveExplosionSound = source != null && source.isSilent() ? Optional.empty() : Optional.ofNullable(explosionSound);
-
+ 
          for (ServerPlayer player : this.players) {
 -            if (player.distanceToSqr(center) < 4096.0) {
 +            if (player.distanceToSqr(center) < 4096.0 && !me.samsuik.sakura.player.visibility.FilterOrModifyPackets.filterExplosion(center, player, this.getGameTime(), this.minimalVisibility)) { // Sakura - client visibility settings; let players toggle explosion particles
@@ -546,7 +546,7 @@ index cae655f63223374d81361b2b084b2bc73cc73cca..216690732efce08c57e999a8501624e6
              }
          }
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 87628bc98417d7551098abc115778b6ce1487981..e26a6c86580d3b4683fdc9ab3203270199f4a0da 100644
+index 0493d4ca2c72fcf352e3cc79f57674c1ae108e9f..84527c2d538d947fec2d41d95895f8832f3022ca 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
 @@ -481,6 +481,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
