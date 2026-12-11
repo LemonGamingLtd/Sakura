@@ -5,7 +5,7 @@ Subject: [PATCH] Optimise cannon entities
 
 
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
-index 5b7ed8e5067683143c99473a126e17baa531903c..82b30996d6568ee8d8b3e58c5cebd00c34dff459 100644
+index 86cf7bd1d56210b1fdf09a23121020210b571af7..8fad11eb75c2583d9de99021626171d8dcbda64b 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 @@ -66,6 +66,18 @@ public final class ChunkEntitySlices {
@@ -790,10 +790,10 @@ index 0000000000000000000000000000000000000000..350c9910db7c6232ec74d28a66cf364e
 +    }
 +}
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index bf5d7af681b2cc8b7fe0b8893ec539639e18d88d..1cb01c7d4f35f5acaa20de50cc6b29ae2b4f9432 100644
+index 216690732efce08c57e999a8501624e66d5c873e..243af1b25c2720cdf2d70183dbeb6f10bbac6257 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -1411,10 +1411,17 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1425,10 +1425,17 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          profiler.incrementCounter("tickNonPassenger");
          entity.commonTick();
          final boolean isActive = io.papermc.paper.entity.activation.ActivationRange.checkIfActive(entity); // Paper - EAR 2
@@ -815,7 +815,7 @@ index bf5d7af681b2cc8b7fe0b8893ec539639e18d88d..1cb01c7d4f35f5acaa20de50cc6b29ae
          profiler.pop();
  
          for (Entity passenger : entity.getPassengers()) {
-@@ -2022,6 +2029,11 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -2036,6 +2043,11 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          Vec3 center = new Vec3(x, y, z);
          ServerExplosion explosion = new ServerExplosion(this, source, damageSource, damageCalculator, center, r, fire, blockInteraction);
          if (configurator != null) configurator.accept(explosion); // Paper - Allow explosions to damage source
@@ -828,10 +828,10 @@ index bf5d7af681b2cc8b7fe0b8893ec539639e18d88d..1cb01c7d4f35f5acaa20de50cc6b29ae
          // CraftBukkit start
          if (explosion.wasCanceled) {
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index d3fdd5ee44536bc5366d3f2a407c437c19062b49..98b0713de8641c6826556d8f8e4cc73b5ca5110e 100644
+index 4e1ccc5cc57385a132d3fcd5e95d241b5c766b87..70fe89e10c86ad6fb63347dfda65d9eb977869da 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -557,6 +557,26 @@ public abstract class Entity
+@@ -552,6 +552,26 @@ public abstract class Entity
      public boolean pushedByFluid = true; // Sakura - entity pushed by fluid api
      public boolean cannonEntity = false; // Sakura - add cannon entity field
      public void sakura$addedToWorld() {} // Sakura - added to world helper method
@@ -858,7 +858,7 @@ index d3fdd5ee44536bc5366d3f2a407c437c19062b49..98b0713de8641c6826556d8f8e4cc73b
  
      public Entity(final EntityType<?> type, final Level level) {
          this.type = type;
-@@ -5364,6 +5384,12 @@ public abstract class Entity
+@@ -5402,6 +5422,12 @@ public abstract class Entity
              this.stopRiding();
          }
  
@@ -872,7 +872,7 @@ index d3fdd5ee44536bc5366d3f2a407c437c19062b49..98b0713de8641c6826556d8f8e4cc73b
          this.levelCallback.onRemove(reason);
          this.onRemoval(reason);
 diff --git a/net/minecraft/world/entity/item/FallingBlockEntity.java b/net/minecraft/world/entity/item/FallingBlockEntity.java
-index 07af1727f7d8a9e2b76cc947a0865e557a8218fb..42594c0acd5f87c01ca6aa9f6f2df3d82de3ef94 100644
+index e0c9460b47e202a56290f51cbecc103c27c297fb..7b1f86d8dbf1fa7a8b17e1bb5e842ddc558fb50f 100644
 --- a/net/minecraft/world/entity/item/FallingBlockEntity.java
 +++ b/net/minecraft/world/entity/item/FallingBlockEntity.java
 @@ -56,7 +56,7 @@ import net.minecraft.world.phys.Vec3;
@@ -884,7 +884,7 @@ index 07af1727f7d8a9e2b76cc947a0865e557a8218fb..42594c0acd5f87c01ca6aa9f6f2df3d8
      private static final Logger LOGGER = LogUtils.getLogger();
      private static final BlockState DEFAULT_BLOCK_STATE = Blocks.SAND.defaultBlockState();
      private static final int DEFAULT_TIME = 0;
-@@ -125,11 +125,63 @@ public class FallingBlockEntity extends Entity {
+@@ -123,11 +123,63 @@ public class FallingBlockEntity extends Entity {
          }
      }
      // Sakura end - configure cannon mechanics
@@ -949,10 +949,10 @@ index 07af1727f7d8a9e2b76cc947a0865e557a8218fb..42594c0acd5f87c01ca6aa9f6f2df3d8
  
      public FallingBlockEntity(final Level level, final double x, final double y, final double z, final BlockState blockState) {
 diff --git a/net/minecraft/world/entity/item/PrimedTnt.java b/net/minecraft/world/entity/item/PrimedTnt.java
-index 4174dbbf7bd8f3ac201b9d7dfa0af2f61ed90431..3ace565215bb3dfd88b77d96c1b58ced55660c7c 100644
+index 84ace81a2a913383e04a68d366f72d79afd71d08..54e6c1c9a4748e8e58cc2d778e005ec6233aef76 100644
 --- a/net/minecraft/world/entity/item/PrimedTnt.java
 +++ b/net/minecraft/world/entity/item/PrimedTnt.java
-@@ -37,7 +37,7 @@ import org.bukkit.event.entity.EntityRemoveEvent;
+@@ -36,7 +36,7 @@ import org.bukkit.event.entity.EntityRemoveEvent;
  import org.bukkit.event.entity.ExplosionPrimeEvent;
  // CraftBukkit end
  
@@ -961,7 +961,7 @@ index 4174dbbf7bd8f3ac201b9d7dfa0af2f61ed90431..3ace565215bb3dfd88b77d96c1b58ced
      private static final EntityDataAccessor<Integer> DATA_FUSE_ID = SynchedEntityData.defineId(PrimedTnt.class, EntityDataSerializers.INT);
      private static final EntityDataAccessor<BlockState> DATA_BLOCK_STATE_ID = SynchedEntityData.defineId(PrimedTnt.class, EntityDataSerializers.BLOCK_STATE);
      public static final short DEFAULT_FUSE_TIME = 80;
-@@ -86,11 +86,49 @@ public class PrimedTnt extends Entity implements TraceableEntity {
+@@ -85,11 +85,49 @@ public class PrimedTnt extends Entity implements TraceableEntity {
          }
      }
      // Sakura end - configure cannon mechanics
@@ -1012,7 +1012,7 @@ index 4174dbbf7bd8f3ac201b9d7dfa0af2f61ed90431..3ace565215bb3dfd88b77d96c1b58ced
  
      public PrimedTnt(final Level level, final double x, final double y, final double z, final @Nullable LivingEntity owner) {
 diff --git a/net/minecraft/world/entity/projectile/hurtingprojectile/AbstractHurtingProjectile.java b/net/minecraft/world/entity/projectile/hurtingprojectile/AbstractHurtingProjectile.java
-index 84c07fb51e8321b32f8607a602dd1e417ce36af7..60c424d98f630e655819aed05f911bb4e742a2ad 100644
+index 8ea57279d65ecc216a8ec83fdfcece5d1e348400..9fed9ef523415b2e26c06d2717ffdf029b1433ef 100644
 --- a/net/minecraft/world/entity/projectile/hurtingprojectile/AbstractHurtingProjectile.java
 +++ b/net/minecraft/world/entity/projectile/hurtingprojectile/AbstractHurtingProjectile.java
 @@ -18,15 +18,51 @@ import net.minecraft.world.phys.HitResult;
@@ -1069,7 +1069,7 @@ index 84c07fb51e8321b32f8607a602dd1e417ce36af7..60c424d98f630e655819aed05f911bb4
  
      protected AbstractHurtingProjectile(
 diff --git a/net/minecraft/world/entity/projectile/hurtingprojectile/windcharge/AbstractWindCharge.java b/net/minecraft/world/entity/projectile/hurtingprojectile/windcharge/AbstractWindCharge.java
-index 19552425af5ddfc649718ca91aff4fed57469934..9c466764d2008010684d7bae23b288d156487ad3 100644
+index 09ddd5ba7732defdbce1f6e8c8874e6390fcbc4f..8bc611e6e384222ecf42be1b837b1e96862574b3 100644
 --- a/net/minecraft/world/entity/projectile/hurtingprojectile/windcharge/AbstractWindCharge.java
 +++ b/net/minecraft/world/entity/projectile/hurtingprojectile/windcharge/AbstractWindCharge.java
 @@ -32,6 +32,13 @@ public abstract class AbstractWindCharge extends AbstractHurtingProjectile imple
@@ -1105,10 +1105,10 @@ index ce87c750d10cd173e95d8fbec71dfcd62c17a17c..8c3c4532e16d697b692d5e44a17bda1f
          super(type, level);
      }
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 663252e05d2316130b1a8dd7fbfb6a73a1f67a7e..707ad6a1fad31024684a71a86931a974438334c3 100644
+index 9606602c10b0fdbfe750ada9aa3d81db65e46bcf..1bfa39460fe3f89248553b0c7de6d6baad086eaa 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -843,6 +843,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -836,6 +836,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      }
      // Sakura end - implement state watchers and tick scheduler
      public final me.samsuik.sakura.player.visibility.MinimalVisibility minimalVisibility = new me.samsuik.sakura.player.visibility.MinimalVisibility(); // Sakura - client visibility settings
@@ -1117,7 +1117,7 @@ index 663252e05d2316130b1a8dd7fbfb6a73a1f67a7e..707ad6a1fad31024684a71a86931a974
      protected Level(
          final WritableLevelData levelData,
 diff --git a/net/minecraft/world/level/block/BasePressurePlateBlock.java b/net/minecraft/world/level/block/BasePressurePlateBlock.java
-index f77e9bc43fbaa9286f921bbd775f7f2025772ea3..7c02ffe22794f2d668df2c57bc582ca6569c5ce1 100644
+index b9f0d343e0c9d67ad32481f151942a1f777b5deb..9055bb6ce158aa578466481f729735eb6893d533 100644
 --- a/net/minecraft/world/level/block/BasePressurePlateBlock.java
 +++ b/net/minecraft/world/level/block/BasePressurePlateBlock.java
 @@ -168,6 +168,12 @@ public abstract class BasePressurePlateBlock extends Block {

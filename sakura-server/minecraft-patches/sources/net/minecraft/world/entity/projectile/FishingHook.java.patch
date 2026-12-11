@@ -20,5 +20,5 @@
 -        if (owner != null && entity.canSimulateMovement()) {
 +        if (owner != null && entity.canSimulateMovement() && (this.level().sakuraConfig().players.fishingHooksPullEntities || entity instanceof ItemEntity)) { // Sakura - configure fishing hooks pulling entities
              Vec3 delta = new Vec3(owner.getX() - this.getX(), owner.getY() - this.getY(), owner.getZ() - this.getZ()).scale(0.1);
-             entity.setDeltaMovement(entity.getDeltaMovement().add(delta));
+             entity.addDeltaMovement(delta);
          }

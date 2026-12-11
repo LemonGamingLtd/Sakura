@@ -5,7 +5,7 @@ Subject: [PATCH] Client Visibility Settings
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-index a978630c62f24e14ebfba7a848847e3c6c173b1b..7eed64d806e7a2848db122527d14594ec669e5cc 100644
+index 80613d539eade19c17a61d2a1b99009226a6ab80..d52ff39ec493c7fbbd8d0d95d983c877d0f79208 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 @@ -2182,6 +2182,11 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa

@@ -5,32 +5,28 @@ Subject: [PATCH] Reduce entity tracker player updates
 
 
 diff --git a/net/minecraft/server/level/ChunkMap.java b/net/minecraft/server/level/ChunkMap.java
-index f16166dd781f70d159a3120017f1ae0348ffc26b..3c3cc60d1345aa85b713a2dabb8fcc42535e0f49 100644
+index 853b13d3a3ae017c22e4141bba3e2529b1175e3c..58a9c24b241ba24726b6a000f89fdef14b7ea956 100644
 --- a/net/minecraft/server/level/ChunkMap.java
 +++ b/net/minecraft/server/level/ChunkMap.java
-@@ -1000,7 +1000,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+@@ -988,7 +988,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
                  }
  
                  UpdateInterval updateInterval = type.hasUpdateInterval() ? UpdateInterval.periodic(type.updateInterval()) : UpdateInterval.NEVER;
 -                ChunkMap.TrackedEntity trackedEntity = new ChunkMap.TrackedEntity(entity, range, updateInterval, type.trackDeltas());
-+                ChunkMap.TrackedEntity trackedEntity = new ChunkMap.TrackedEntity(entity, range, updateInterval, type.trackDeltas(), type.updateInterval()); // Sakura start - reduce entity tracker player updates
++                ChunkMap.TrackedEntity trackedEntity = new ChunkMap.TrackedEntity(entity, range, updateInterval, type.trackDeltas(), type.updateInterval()); // Sakura - reduce entity tracker player updates
                  this.entityMap.put(entity.getId(), trackedEntity);
                  // Paper start - optimise entity tracker
                  if (((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerEntity)entity).moonrise$getTrackedEntity() != null) {
-@@ -1104,7 +1104,11 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
-                 if (tracker == null) {
+@@ -1061,7 +1061,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+             for (int i = 0, len = trackerEntities.size(); i < len; ++i) {
+                 final Entity entity = trackerEntitiesRaw[i];
+                 final ChunkMap.TrackedEntity tracker = ((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerEntity)entity).moonrise$getTrackedEntity();
+-                if (tracker == null) {
++                if (tracker == null || !tracker.shouldUpdatePlayers()) { // Sakura - reduce entity tracker player updates
                      continue;
                  }
--                ((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerTrackedEntity)tracker).moonrise$tick(((ca.spottedleaf.moonrise.patches.chunk_system.entity.ChunkSystemEntity)entity).moonrise$getChunkData().nearbyPlayers);
-+                // Sakura start - reduce entity tracker player updates
-+                if (tracker.shouldUpdatePlayers()) {
-+                    ((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerTrackedEntity)tracker).moonrise$tick(((ca.spottedleaf.moonrise.patches.chunk_system.entity.ChunkSystemEntity)entity).moonrise$getChunkData().nearbyPlayers);
-+                }
-+                // Sakura end - reduce entity tracker player updates
-                 if (((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerTrackedEntity)tracker).moonrise$hasPlayers()
-                     || ((ca.spottedleaf.moonrise.patches.chunk_system.entity.ChunkSystemEntity)entity).moonrise$getChunkStatus().isOrAfter(FullChunkStatus.ENTITY_TICKING)) {
-                     tracker.serverEntity.sendChanges();
-@@ -1347,12 +1351,41 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+                 ((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerTrackedEntity)tracker).moonrise$tick(((ca.spottedleaf.moonrise.patches.chunk_system.entity.ChunkSystemEntity)entity).moonrise$getChunkData().nearbyPlayers);
+@@ -1334,12 +1334,41 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
              return !this.seenBy.isEmpty();
          }
          // Paper end - optimise entity tracker
@@ -39,7 +35,7 @@ index f16166dd781f70d159a3120017f1ae0348ffc26b..3c3cc60d1345aa85b713a2dabb8fcc42
 +        private net.minecraft.world.phys.Vec3 lastUpdatedPosition;
 +
 +        public final boolean shouldUpdatePlayers() {
-+            // Always update players otherwise they sometimes turn invisible when teleporting
++            // Players have to be updated every tick otherwise they can turn invisible when teleporting
 +            if (this.entity instanceof net.minecraft.world.entity.player.Player || this.entity.tickCount % this.updatePlayerInterval == 0) {
 +                return true;
 +            }

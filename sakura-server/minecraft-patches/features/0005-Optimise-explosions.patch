@@ -5,7 +5,7 @@ Subject: [PATCH] Optimise explosions
 
 
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
-index 82b30996d6568ee8d8b3e58c5cebd00c34dff459..565d9aba69b84f5df9d8cc9f692171b458240746 100644
+index 8fad11eb75c2583d9de99021626171d8dcbda64b..d5b4763403131b9e78371f468aea33bfa01eacb6 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 @@ -77,6 +77,12 @@ public final class ChunkEntitySlices {
@@ -395,7 +395,7 @@ index 0000000000000000000000000000000000000000..ebd6c04e276b607077545f197bf326a7
 +}
 diff --git a/me/samsuik/sakura/explosion/specialised/SpecialisedExplosion.java b/me/samsuik/sakura/explosion/specialised/SpecialisedExplosion.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..3746ffad679557a97522d690fe6188201de99b12
+index 0000000000000000000000000000000000000000..87dac006e4114b9b00a9a31a1600040443de3d87
 --- /dev/null
 +++ b/me/samsuik/sakura/explosion/specialised/SpecialisedExplosion.java
 @@ -0,0 +1,528 @@
@@ -906,10 +906,10 @@ index 0000000000000000000000000000000000000000..3746ffad679557a97522d690fe618820
 +        final int maxSection = WorldUtil.getMaxSection(this.level());
 +
 +        final int minChunkX = Mth.floor(bounds.minX) >> 4;
-+        final int minChunkY = Mth.clamp(Mth.floor(bounds.minY) >> 4, minSection, maxSection);
++        final int minChunkY = Math.clamp(Mth.floor(bounds.minY) >> 4, minSection, maxSection);
 +        final int minChunkZ = Mth.floor(bounds.minZ) >> 4;
 +        final int maxChunkX = Mth.floor(bounds.maxX) >> 4;
-+        final int maxChunkY = Mth.clamp(Mth.floor(bounds.maxY) >> 4, minSection, maxSection);
++        final int maxChunkY = Math.clamp(Mth.floor(bounds.maxY) >> 4, minSection, maxSection);
 +        final int maxChunkZ = Mth.floor(bounds.maxZ) >> 4;
 +
 +        final EntityLookup entityLookup = this.level().moonrise$getEntityLookup();
@@ -1088,10 +1088,10 @@ index 0000000000000000000000000000000000000000..ca9cdb3fe90f1f9224b5ff6afccb8194
 +    }
 +}
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 1cb01c7d4f35f5acaa20de50cc6b29ae2b4f9432..7a449c33effeff0a765197d6506dc532efa11526 100644
+index 243af1b25c2720cdf2d70183dbeb6f10bbac6257..5ad2e2754f125152af7164f911bd1fdc70eb2db5 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -2027,7 +2027,18 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -2041,7 +2041,18 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
              case STANDARD -> Explosion.BlockInteraction.DESTROY; // CraftBukkit - handle custom explosion type
          };
          Vec3 center = new Vec3(x, y, z);
@@ -1111,7 +1111,7 @@ index 1cb01c7d4f35f5acaa20de50cc6b29ae2b4f9432..7a449c33effeff0a765197d6506dc532
          if (configurator != null) configurator.accept(explosion); // Paper - Allow explosions to damage source
          // Sakura start - optimise cannon entities
          if (source != null) {
-@@ -2040,6 +2051,36 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -2054,6 +2065,36 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
              return explosion;
          }
          // CraftBukkit end
@@ -1145,23 +1145,23 @@ index 1cb01c7d4f35f5acaa20de50cc6b29ae2b4f9432..7a449c33effeff0a765197d6506dc532
 +        final Holder<SoundEvent> explosionSound
 +    ) {
 +        // Sakura end - optimise explosions
-         ParticleOptions explosionParticle = explosion.isSmall() ? smallExplosionParticles : largeExplosionParticles;
+         Optional<ParticleOptions> explosionParticle = Optional.ofNullable(explosion.isSmall() ? smallExplosionParticles : largeExplosionParticles);
+         Optional<Holder<SoundEvent>> effectiveExplosionSound = source != null && source.isSilent() ? Optional.empty() : Optional.ofNullable(explosionSound);
  
-         for (ServerPlayer player : this.players) {
-@@ -2072,7 +2113,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -2063,7 +2104,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
              }
          }
  
 -        return explosion; // CraftBukkit
-+        explosion.getHitPlayers().clear(); // Sakura - optimise explosions
++        // Sakura - optimise explosions; return moved up
      }
  
      private Explosion.BlockInteraction getDestroyType(final GameRule<Boolean> gameRule) {
 diff --git a/net/minecraft/world/entity/item/PrimedTnt.java b/net/minecraft/world/entity/item/PrimedTnt.java
-index ffc9730ce303bcf3bd8e45829c963ef15c12fe22..a6b6217e8f66ae47591f486106cd3cbad085454c 100644
+index d4343a52cdcb8ee46fdd8747c4e5c90153a509b9..4368c885d886e3f5915d41b94e6ef91cc5772ca0 100644
 --- a/net/minecraft/world/entity/item/PrimedTnt.java
 +++ b/net/minecraft/world/entity/item/PrimedTnt.java
-@@ -88,6 +88,7 @@ public class PrimedTnt extends Entity implements TraceableEntity, me.samsuik.sak
+@@ -87,6 +87,7 @@ public class PrimedTnt extends Entity implements TraceableEntity, me.samsuik.sak
      // Sakura end - configure cannon mechanics
      // Sakura start - optimise cannon entities
      private final me.samsuik.sakura.entity.SakuraEntityController sakuraEntityController;
@@ -1169,7 +1169,7 @@ index ffc9730ce303bcf3bd8e45829c963ef15c12fe22..a6b6217e8f66ae47591f486106cd3cba
  
      @Override
      public final me.samsuik.sakura.entity.SakuraEntityController getSakuraEntityController() {
-@@ -223,7 +224,7 @@ public class PrimedTnt extends Entity implements TraceableEntity, me.samsuik.sak
+@@ -222,7 +223,7 @@ public class PrimedTnt extends Entity implements TraceableEntity, me.samsuik.sak
      }
  
      private void explode() {
@@ -1179,7 +1179,7 @@ index ffc9730ce303bcf3bd8e45829c963ef15c12fe22..a6b6217e8f66ae47591f486106cd3cba
              ExplosionPrimeEvent event = CraftEventFactory.callExplosionPrimeEvent((org.bukkit.entity.Explosive) this.getBukkitEntity());
              if (event.isCancelled()) {
 diff --git a/net/minecraft/world/entity/projectile/hurtingprojectile/windcharge/AbstractWindCharge.java b/net/minecraft/world/entity/projectile/hurtingprojectile/windcharge/AbstractWindCharge.java
-index 9c466764d2008010684d7bae23b288d156487ad3..1ce2029f195465d383e8bafc459e7e8086a9077a 100644
+index 8bc611e6e384222ecf42be1b837b1e96862574b3..bbcf57f444fc0ddffde9152a7e746e976d38218b 100644
 --- a/net/minecraft/world/entity/projectile/hurtingprojectile/windcharge/AbstractWindCharge.java
 +++ b/net/minecraft/world/entity/projectile/hurtingprojectile/windcharge/AbstractWindCharge.java
 @@ -33,6 +33,8 @@ public abstract class AbstractWindCharge extends AbstractHurtingProjectile imple
@@ -1216,10 +1216,10 @@ index 8c3c4532e16d697b692d5e44a17bda1f3a376dc2..fa62294a416a95456fa6fbf6071996c6
          org.bukkit.event.entity.ExplosionPrimeEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callExplosionPrimeEvent(this, RADIUS, false);
          if (event.isCancelled()) {
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 707ad6a1fad31024684a71a86931a974438334c3..ed6e45aa33c0efbdae72410c8ced0bc56e57604b 100644
+index 1bfa39460fe3f89248553b0c7de6d6baad086eaa..c24e6ab49164fa705c65ece92a3f60281dbd1d4e 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -844,6 +844,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -837,6 +837,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      // Sakura end - implement state watchers and tick scheduler
      public final me.samsuik.sakura.player.visibility.MinimalVisibility minimalVisibility = new me.samsuik.sakura.player.visibility.MinimalVisibility(); // Sakura - client visibility settings
      public final me.samsuik.sakura.entity.SakuraEntityManager sakuraEntityManager = new me.samsuik.sakura.entity.SakuraEntityManager(); // Sakura - optimise cannon entities
@@ -1228,10 +1228,10 @@ index 707ad6a1fad31024684a71a86931a974438334c3..ed6e45aa33c0efbdae72410c8ced0bc5
      protected Level(
          final WritableLevelData levelData,
 diff --git a/net/minecraft/world/level/ServerExplosion.java b/net/minecraft/world/level/ServerExplosion.java
-index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0565dd6cb 100644
+index 187a0c0ef5d0ff7503c8e4ff738d130e58f3213f..573983029fe8ac0bab8ef9e1410865e3775cd50f 100644
 --- a/net/minecraft/world/level/ServerExplosion.java
 +++ b/net/minecraft/world/level/ServerExplosion.java
-@@ -81,7 +81,7 @@ public class ServerExplosion implements Explosion {
+@@ -79,7 +79,7 @@ public class ServerExplosion implements Explosion {
              }
          }
  
@@ -1240,7 +1240,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
      }
  
      private static final int CHUNK_CACHE_SHIFT = 2;
-@@ -140,7 +140,7 @@ public class ServerExplosion implements Explosion {
+@@ -138,7 +138,7 @@ public class ServerExplosion implements Explosion {
          return ret;
      }
  
@@ -1249,7 +1249,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
                                    final ca.spottedleaf.moonrise.patches.collisions.CollisionUtil.LazyEntityCollisionContext context,
                                    final ca.spottedleaf.moonrise.patches.collisions.ExplosionBlockCache[] blockCache,
                                    final BlockPos.MutableBlockPos currPos) {
-@@ -150,9 +150,11 @@ public class ServerExplosion implements Explosion {
+@@ -148,9 +148,11 @@ public class ServerExplosion implements Explosion {
          final double adjZ = ca.spottedleaf.moonrise.patches.collisions.CollisionUtil.COLLISION_EPSILON * (from.z - to.z);
  
          if (adjX == 0.0 && adjY == 0.0 && adjZ == 0.0) {
@@ -1262,7 +1262,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
          final double toXAdj = to.x - adjX;
          final double toYAdj = to.y - adjY;
          final double toZAdj = to.z - adjZ;
-@@ -199,14 +201,14 @@ public class ServerExplosion implements Explosion {
+@@ -197,14 +199,14 @@ public class ServerExplosion implements Explosion {
                      (currZ & BLOCK_EXPLOSION_CACHE_MASK) << (BLOCK_EXPLOSION_CACHE_SHIFT + BLOCK_EXPLOSION_CACHE_SHIFT);
              ca.spottedleaf.moonrise.patches.collisions.ExplosionBlockCache cachedBlock = blockCache[cacheKey];
              if (cachedBlock == null || cachedBlock.key != key) {
@@ -1279,7 +1279,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
                      if (collision == null) {
                          collision = blockState.getCollisionShape(this.level, currPos, context);
                          if (!context.isDelegated()) {
-@@ -219,13 +221,21 @@ public class ServerExplosion implements Explosion {
+@@ -217,13 +219,21 @@ public class ServerExplosion implements Explosion {
                      }
                  }
  
@@ -1304,7 +1304,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
              }
  
              // inc the smallest normalized coordinate
-@@ -253,7 +263,8 @@ public class ServerExplosion implements Explosion {
+@@ -251,7 +261,8 @@ public class ServerExplosion implements Explosion {
  
      protected float getSeenFraction(final Vec3 source, final Entity target,
                                     final ca.spottedleaf.moonrise.patches.collisions.ExplosionBlockCache[] blockCache,
@@ -1314,7 +1314,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
          final AABB boundingBox = target.getBoundingBox();
          final double diffX = boundingBox.maxX - boundingBox.minX;
          final double diffY = boundingBox.maxY - boundingBox.minY;
-@@ -289,7 +300,11 @@ public class ServerExplosion implements Explosion {
+@@ -287,7 +298,11 @@ public class ServerExplosion implements Explosion {
                              Math.fma(dz, diffZ, offZ)
                      );
  
@@ -1327,7 +1327,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
                          ++missedRays;
                      }
                  }
-@@ -299,6 +314,40 @@ public class ServerExplosion implements Explosion {
+@@ -297,6 +312,40 @@ public class ServerExplosion implements Explosion {
          return (float)missedRays / (float)totalRays;
      }
      // Paper end - collisions optimisations
@@ -1368,7 +1368,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
  
      public ServerExplosion(
          final ServerLevel level,
-@@ -331,6 +380,16 @@ public class ServerExplosion implements Explosion {
+@@ -329,6 +378,16 @@ public class ServerExplosion implements Explosion {
      }
  
      public static float getSeenPercent(final Vec3 center, final Entity entity) {
@@ -1385,7 +1385,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
          AABB bb = entity.getBoundingBox();
          double xs = 1.0 / ((bb.maxX - bb.minX) * 2.0 + 1.0);
          double ys = 1.0 / ((bb.maxY - bb.minY) * 2.0 + 1.0);
-@@ -348,8 +407,15 @@ public class ServerExplosion implements Explosion {
+@@ -346,8 +405,15 @@ public class ServerExplosion implements Explosion {
                          double y = Mth.lerp(yy, bb.minY, bb.maxY);
                          double z = Mth.lerp(zz, bb.minZ, bb.maxZ);
                          Vec3 from = new Vec3(x + xOffset, y, z + zOffset);
@@ -1403,7 +1403,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
                              hits++;
                          }
  
-@@ -394,6 +460,18 @@ public class ServerExplosion implements Explosion {
+@@ -392,6 +458,18 @@ public class ServerExplosion implements Explosion {
              initialCache = this.getOrCacheExplosionBlock(blockX, blockY, blockZ, key, true);
          }
  
@@ -1422,7 +1422,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
          // only ~1/3rd of the loop iterations in vanilla will result in a ray, as it is iterating the perimeter of
          // a 16x16x16 cube
          // we can cache the rays and their normals as well, so that we eliminate the excess iterations / checks and
-@@ -482,16 +560,31 @@ public class ServerExplosion implements Explosion {
+@@ -480,16 +558,31 @@ public class ServerExplosion implements Explosion {
              int z0 = Mth.floor(this.center.z - doubleRadius - 1.0);
              int z1 = Mth.floor(this.center.z + doubleRadius + 1.0);
              List<Entity> list = this.level.getEntities(this.excludeSourceFromDamage ? this.source : null, new AABB(x0, y0, z0, x1, y1, z1), entity -> entity.isAlive() && !entity.isSpectator()); // Paper - Fix lag from explosions processing dead entities, Allow explosions to damage source
@@ -1458,7 +1458,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
                          if (shouldDamageEntity && (this.source == null || this.source.doTeamsAllowDamage(entity))) {
                              // CraftBukkit start
  
-@@ -502,7 +595,7 @@ public class ServerExplosion implements Explosion {
+@@ -500,7 +593,7 @@ public class ServerExplosion implements Explosion {
                              // - Damaging EnderDragon does nothing
                              // - EnderDragon hitbox always covers the other parts and is therefore always present
                              if (entity instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragonPart) {
@@ -1467,7 +1467,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
                              }
  
                              entity.lastDamageCancelled = false;
-@@ -510,7 +603,7 @@ public class ServerExplosion implements Explosion {
+@@ -508,7 +601,7 @@ public class ServerExplosion implements Explosion {
                              if (entity instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon enderDragon) {
                                  for (net.minecraft.world.entity.boss.enderdragon.EnderDragonPart dragonPart : enderDragon.getSubEntities()) {
                                      // Calculate damage separately for each EntityComplexPart
@@ -1476,7 +1476,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
                                          dragonPart.hurtServer(this.level, this.damageSource, this.damageCalculator.getEntityDamageAmount(this, dragonPart, exposure));
                                      }
                                  }
-@@ -519,7 +612,7 @@ public class ServerExplosion implements Explosion {
+@@ -517,7 +610,7 @@ public class ServerExplosion implements Explosion {
                              }
  
                              if (entity.lastDamageCancelled) { // SPIGOT-5339, SPIGOT-6252, SPIGOT-6777: Skip entity if damage event was cancelled
@@ -1485,19 +1485,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
                              }
                              // CraftBukkit end
                          }
-@@ -541,7 +634,10 @@ public class ServerExplosion implements Explosion {
-                         if (entity.is(EntityTypeTags.REDIRECTABLE_PROJECTILE) && entity instanceof Projectile projectile) {
-                             projectile.setOwner(this.damageSource.getEntity());
-                         } else if (entity instanceof Player player && !player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying) && !level.paperConfig().environment.disableExplosionKnockback) { // Paper - Option to disable explosion knockback
--                            this.hitPlayers.put(player, knockback);
-+                            // Sakura start - optimise explosions; tally player velocity
-+                            final Vec3 finalKnockback = knockback;
-+                            this.hitPlayers.compute(player, (p, v) -> v != null ? v.add(finalKnockback) : finalKnockback);
-+                            // Sakura end - optimise explosions; tally player velocity
-                         }
- 
-                         entity.onExplosionHit(this.source);
-@@ -557,7 +653,7 @@ public class ServerExplosion implements Explosion {
+@@ -567,7 +660,7 @@ public class ServerExplosion implements Explosion {
  
          // CraftBukkit start
          org.bukkit.Location location = org.bukkit.craftbukkit.util.CraftLocation.toBukkit(this.center, this.level);
@@ -1506,7 +1494,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
          for (int i1 = targetBlocks.size() - 1; i1 >= 0; i1--) {
              org.bukkit.block.Block bblock = org.bukkit.craftbukkit.block.CraftBlock.at(this.level, targetBlocks.get(i1));
              if (!bblock.getType().isAir()) {
-@@ -661,6 +757,7 @@ public class ServerExplosion implements Explosion {
+@@ -671,6 +764,7 @@ public class ServerExplosion implements Explosion {
              this.createFire(toBlow);
          }
  
@@ -1514,7 +1502,7 @@ index 290ea8b2b0c08a3646fb542ff417e5dab5906751..c1eef6e73e3d4700fee68a816b8bc1d0
          // Paper start - collision optimisations
          this.blockCache = null;
          this.chunkPosCache = null;
-@@ -750,12 +847,12 @@ public class ServerExplosion implements Explosion {
+@@ -756,12 +850,12 @@ public class ServerExplosion implements Explosion {
      // Paper start - Optimize explosions
      protected float getBlockDensity(Vec3 center, Entity entity) {
          if (!this.brokenPaperBehaviour) { // Sakura - broken paper explosion behaviour

@@ -5,10 +5,10 @@ Subject: [PATCH] Add redstone implementation api
 
 
 diff --git a/net/minecraft/world/level/block/RedstoneWireBlock.java b/net/minecraft/world/level/block/RedstoneWireBlock.java
-index c52a2d1440456bb760c8772887670fb9163fedb1..722625d5f0b2d2fae3d250d8342fc02b3e4de79c 100644
+index 0f9d17fce841e3fcc53225f02d392dc82bbab89a..59b35ea9307c897923f5dc6f7bbcdd6d57dabbd5 100644
 --- a/net/minecraft/world/level/block/RedstoneWireBlock.java
 +++ b/net/minecraft/world/level/block/RedstoneWireBlock.java
-@@ -272,7 +272,7 @@ public class RedstoneWireBlock extends Block {
+@@ -269,7 +269,7 @@ public class RedstoneWireBlock extends Block {
       * Note: Added 'source' argument so as to help determine direction of information flow
       */
      private void updateSurroundingRedstone(Level worldIn, BlockPos pos, BlockState state, @Nullable Orientation orientation, boolean blockAdded) {
@@ -17,7 +17,7 @@ index c52a2d1440456bb760c8772887670fb9163fedb1..722625d5f0b2d2fae3d250d8342fc02b
              // since 24w33a the source pos is no longer given, but instead an Orientation parameter
              // when this is not null, it can be used to find the source pos, which the turbo uses
              // to find the direction of information flow
-@@ -351,7 +351,7 @@ public class RedstoneWireBlock extends Block {
+@@ -348,7 +348,7 @@ public class RedstoneWireBlock extends Block {
      protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
          if (!oldState.is(state.getBlock()) && !level.isClientSide()) {
              // Paper start - optimize redstone - replace call to updatePowerStrength
@@ -26,7 +26,7 @@ index c52a2d1440456bb760c8772887670fb9163fedb1..722625d5f0b2d2fae3d250d8342fc02b
                  level.getWireHandler().onWireAdded(pos, state); // Alternate Current
              } else {
                  this.updateSurroundingRedstone(level, pos, state, null, true); // Vanilla/Eigencraft
-@@ -374,7 +374,7 @@ public class RedstoneWireBlock extends Block {
+@@ -371,7 +371,7 @@ public class RedstoneWireBlock extends Block {
              }
  
              // Paper start - optimize redstone - replace call to updatePowerStrength
@@ -35,7 +35,7 @@ index c52a2d1440456bb760c8772887670fb9163fedb1..722625d5f0b2d2fae3d250d8342fc02b
                  level.getWireHandler().onWireRemoved(pos, state); // Alternate Current
              } else {
                  this.updateSurroundingRedstone(level, pos, state, null, false); // Vanilla/Eigencraft
-@@ -406,7 +406,7 @@ public class RedstoneWireBlock extends Block {
+@@ -403,7 +403,7 @@ public class RedstoneWireBlock extends Block {
          if (!level.isClientSide()) {
              // Paper start - optimize redstone (Alternate Current)
              // Alternate Current handles breaking of redstone wires in the WireHandler.

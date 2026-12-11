@@ -5,10 +5,10 @@ Subject: [PATCH] Optimise cannon entity movement
 
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 815725c0099e30b42f8cfb9c9064b988e2fa2eda..ceb9b62eed334eb0eba8437f68ff0c2151d8c836 100644
+index 70fe89e10c86ad6fb63347dfda65d9eb977869da..3648fa1980c7a9027b7d9cecf1391eab80d2160e 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -1681,6 +1681,149 @@ public abstract class Entity
+@@ -1663,6 +1663,149 @@ public abstract class Entity
          return colliders.isEmpty() ? maxDistance : -Shapes.collide(Direction.Axis.Y, aabb, colliders, -maxDistance);
      }
  
@@ -159,10 +159,10 @@ index 815725c0099e30b42f8cfb9c9064b988e2fa2eda..ceb9b62eed334eb0eba8437f68ff0c21
          // Paper start - optimise collisions
          final boolean xZero = movement.x == 0.0;
 diff --git a/net/minecraft/world/entity/item/FallingBlockEntity.java b/net/minecraft/world/entity/item/FallingBlockEntity.java
-index 42594c0acd5f87c01ca6aa9f6f2df3d82de3ef94..7b5b90b4ac40285fb9e0eeba9a4647f6e2e8a15c 100644
+index 7b1f86d8dbf1fa7a8b17e1bb5e842ddc558fb50f..b0794724559f4b99f1d2444dde2bf708bed47382 100644
 --- a/net/minecraft/world/entity/item/FallingBlockEntity.java
 +++ b/net/minecraft/world/entity/item/FallingBlockEntity.java
-@@ -176,6 +176,12 @@ public class FallingBlockEntity extends Entity implements me.samsuik.sakura.enti
+@@ -174,6 +174,12 @@ public class FallingBlockEntity extends Entity implements me.samsuik.sakura.enti
          return this.sakuraEntityController.getLinks().getHead().entity.getDeltaMovement();
      }
      // Sakura end - optimise cannon entities
@@ -176,10 +176,10 @@ index 42594c0acd5f87c01ca6aa9f6f2df3d82de3ef94..7b5b90b4ac40285fb9e0eeba9a4647f6
      public FallingBlockEntity(final EntityType<? extends FallingBlockEntity> type, final Level level) {
          super(type, level);
 diff --git a/net/minecraft/world/entity/item/PrimedTnt.java b/net/minecraft/world/entity/item/PrimedTnt.java
-index 3ace565215bb3dfd88b77d96c1b58ced55660c7c..ffc9730ce303bcf3bd8e45829c963ef15c12fe22 100644
+index 54e6c1c9a4748e8e58cc2d778e005ec6233aef76..d4343a52cdcb8ee46fdd8747c4e5c90153a509b9 100644
 --- a/net/minecraft/world/entity/item/PrimedTnt.java
 +++ b/net/minecraft/world/entity/item/PrimedTnt.java
-@@ -123,6 +123,12 @@ public class PrimedTnt extends Entity implements TraceableEntity, me.samsuik.sak
+@@ -122,6 +122,12 @@ public class PrimedTnt extends Entity implements TraceableEntity, me.samsuik.sak
          return this.sakuraEntityController.getLinks().getHead().entity.getDeltaMovement();
      }
      // Sakura end - optimise cannon entities

@@ -24,10 +24,19 @@ if [ "$oldHash" = "$newHash" ]; then
     exit 0
 fi
 
+if [ "$newHash" = "null" ]; then
+    echo "Unknown branch"
+    exit 0
+fi
+
 echo "Updating paper: $oldHash -> $newHash"
 
 sed -i '' "s/$oldHash/$newHash/g" gradle.properties
 git add gradle.properties
+
+./gradlew applyPaperSingleFilePatchesFuzzy || exit_on_error "Something went wrong while patching gradle build scripts"
+./gradlew rebuildPaperSingleFilePatches || exit_on_error "Something went wrong when rebuilding gradle build scripts"
+git add '**/build.gradle.kts.patch'
 
 fuzzy_patch_task "PaperApi" "File"
 fuzzy_patch_task "Server" "File"

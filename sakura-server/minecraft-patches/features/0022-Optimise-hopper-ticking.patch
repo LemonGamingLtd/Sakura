@@ -145,10 +145,10 @@ index 0000000000000000000000000000000000000000..2b6b47edf541bfef01f1ee7fa1439715
 +    }
 +}
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 1d621609b3fbd2613e28e2881bf95715d53633d5..f8acd7efa8e5064d684b83e3ef6f3fe3bccc09d3 100644
+index c4c5adc740ad3a436d7073455587a86c5b689b48..4be744babe9c88ae2014afaa22a6cb8f72aa4d7d 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -1534,7 +1534,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1538,7 +1538,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          // Paper end - Fix MC-117075 use removeAll
              if (ticker.isRemoved()) {
                  toRemove.add(ticker); // Paper - Fix MC-117075 use removeAll
@@ -175,13 +175,13 @@ index c2d18458ce81c2d1523b3cf932e3c133c75b6f3f..0864412e9a03ae7bfeaf730fe0719416
          }
      }
 diff --git a/net/minecraft/world/level/block/entity/BlockEntity.java b/net/minecraft/world/level/block/entity/BlockEntity.java
-index 37f5c96a0b00f56b06b04d4fa8f5562ee6055865..b794de5754ba66768d7d039a7ab94ba22240e84f 100644
+index fd8227022d6dd8438ea6764bf1f5646e16394af7..da5b25bc2570e3df80362b18fe2db9640eb2a828 100644
 --- a/net/minecraft/world/level/block/entity/BlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/BlockEntity.java
-@@ -54,6 +54,31 @@ public abstract class BlockEntity implements DebugValueSource, TypedInstance<Blo
+@@ -55,6 +55,31 @@ public abstract class BlockEntity implements DebugValueSource, TypedInstance<Blo
      private DataComponentMap components = DataComponentMap.EMPTY;
      public boolean real = true; // Paper - mark block entities that aren't actually in the level
- 
+
 +    // Sakura start - optimise hopper ticking
 +    private boolean blockEntityTicking = true;
 +    private int idleTickCount = 0;
@@ -211,7 +211,7 @@ index 37f5c96a0b00f56b06b04d4fa8f5562ee6055865..b794de5754ba66768d7d039a7ab94ba2
          this.type = type;
          this.worldPosition = worldPosition.immutable();
 diff --git a/net/minecraft/world/level/block/entity/HopperBlockEntity.java b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
-index 803e36f33c706d8484739cb21af25b9289dc8808..0e4f1e4fb127eab95c646b7d1f63d990752f7c68 100644
+index c094f53b72811eb20873944a5cedeb1ab24337ee..c20db83603800d06af8c3cab4857271ca7f7f3f7 100644
 --- a/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 @@ -28,13 +28,13 @@ import net.minecraft.world.level.storage.ValueOutput;
@@ -458,10 +458,10 @@ index 28e3b73507b988f7234cbf29c4024c88180d0aef..152969a1ad4caa102e675565fd5f086c
 +    // Sakura end - optimise hopper ticking
  }
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index 735162e6a2604d93d6fbf5b7079e39c81ede84b9..442c578ce229d9328f5d2e0826c1af2781060164 100644
+index 67927273459af5fef8ba814cabdd22add0f8cb63..4e821baddf340ef4d36cb9c6bcc81090dfb1032a 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -1005,6 +1005,13 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -991,6 +991,13 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
              return this.blockEntity.typeHolder().getRegisteredName();
          }
  
@@ -475,7 +475,7 @@ index 735162e6a2604d93d6fbf5b7079e39c81ede84b9..442c578ce229d9328f5d2e0826c1af27
          @Override
          public String toString() {
              return "Level ticker for " + this.getType() + "@" + this.getPos();
-@@ -1053,6 +1060,13 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -1039,6 +1046,13 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
              return this.ticker.getType();
          }
  

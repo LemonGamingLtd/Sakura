@@ -5,10 +5,10 @@ Subject: [PATCH] Cache attributes and watch equipment changes
 
 
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 2797ad56f916163ea0778178adead4e7992cbbe8..75d00409c3b0b7d93eb5e145f16ef0617f598c76 100644
+index dd2df5f84147cfcf193df72c9c5d86adf17b8d63..4ffbac5993968b0ff3bd38c476758b0e278c6d01 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -365,6 +365,13 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -363,6 +363,13 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
          return (float) damage;
      }
      // Sakura end - legacy combat mechanics & attack damage override
@@ -22,8 +22,8 @@ index 2797ad56f916163ea0778178adead4e7992cbbe8..75d00409c3b0b7d93eb5e145f16ef061
  
      protected LivingEntity(final EntityType<? extends LivingEntity> type, final Level level) {
          super(type, level);
-@@ -378,6 +385,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
-         this.setYRot(this.random.nextFloat() * (float) (Math.PI * 2));
+@@ -376,6 +383,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+         this.setYRot(this.random.nextFloat() * 360.0F);
          this.yHeadRot = this.getYRot();
          this.brain = this.makeBrain(Brain.Packed.EMPTY);
 +        // Sakura start - cache attribute and equipment changes
@@ -35,7 +35,7 @@ index 2797ad56f916163ea0778178adead4e7992cbbe8..75d00409c3b0b7d93eb5e145f16ef061
      }
  
      @Override
-@@ -601,7 +614,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -595,7 +608,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
  
      @Override
      protected float getBlockSpeedFactor() {
@@ -44,7 +44,7 @@ index 2797ad56f916163ea0778178adead4e7992cbbe8..75d00409c3b0b7d93eb5e145f16ef061
      }
  
      private static float computeModifiedFriction(final float friction, final float modifier) {
-@@ -3166,7 +3179,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3204,7 +3217,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
  
      @Override
      public double getDefaultGravity() {
@@ -53,7 +53,7 @@ index 2797ad56f916163ea0778178adead4e7992cbbe8..75d00409c3b0b7d93eb5e145f16ef061
      }
  
      @Override
-@@ -3265,7 +3278,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3294,7 +3307,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
      protected void travelInWater(final Vec3 input, final double baseGravity, final boolean isFalling, final double oldY) {
          float slowDown = this.isSprinting() ? 0.9F : this.getWaterSlowDown();
          float speed = 0.02F;
@@ -62,7 +62,7 @@ index 2797ad56f916163ea0778178adead4e7992cbbe8..75d00409c3b0b7d93eb5e145f16ef061
          if (!this.onGround()) {
              waterWalker *= 0.5F;
          }
-@@ -3548,7 +3561,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3575,7 +3588,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                  }
              }
  
@@ -76,7 +76,7 @@ index 2797ad56f916163ea0778178adead4e7992cbbe8..75d00409c3b0b7d93eb5e145f16ef061
              if (this.tickCount % 20 == 0) {
                  this.getCombatTracker().recheckStatus();
              }
-@@ -3826,7 +3844,11 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3853,7 +3871,11 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
              this.lerpHeadSteps--;
          }
  
@@ -89,7 +89,7 @@ index 2797ad56f916163ea0778178adead4e7992cbbe8..75d00409c3b0b7d93eb5e145f16ef061
          Vec3 movement = this.getDeltaMovement();
          double dx = movement.x;
          double dy = movement.y;
-@@ -5096,7 +5118,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -5109,7 +5131,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
  
      @Override
      public boolean isTransmittingWaypoint() {
@@ -99,10 +99,10 @@ index 2797ad56f916163ea0778178adead4e7992cbbe8..75d00409c3b0b7d93eb5e145f16ef061
  
      @Override
 diff --git a/net/minecraft/world/item/enchantment/EnchantmentHelper.java b/net/minecraft/world/item/enchantment/EnchantmentHelper.java
-index 9c667a09fcea23b4072c0616837b685e256e0462..d7c4a42b3aaacca5c5ca1b53ee64f3788831550b 100644
+index ce8dffcd0d47864d8eff8acd98b23e24dbd93d49..0463de683f079378096ff642e60ceac7ae0c9bbd 100644
 --- a/net/minecraft/world/item/enchantment/EnchantmentHelper.java
 +++ b/net/minecraft/world/item/enchantment/EnchantmentHelper.java
-@@ -156,6 +156,7 @@ public class EnchantmentHelper {
+@@ -155,6 +155,7 @@ public class EnchantmentHelper {
      }
  
      private static void runIterationOnEquipment(final LivingEntity owner, final EnchantmentHelper.EnchantmentInSlotVisitor method) {

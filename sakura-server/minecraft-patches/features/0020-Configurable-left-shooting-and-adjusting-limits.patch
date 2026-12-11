@@ -5,7 +5,7 @@ Subject: [PATCH] Configurable left shooting and adjusting limits
 
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 6d583847f3823468be98793a9afb6fe2961aa37d..0f1ad03731f38872b612cebd494bbade99bc6550 100644
+index 28273db18acfeefebc574adddfa26f873db1ac10..455b232a19edf910244a2f26aa9cdd479039c6ff 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
 @@ -184,6 +184,47 @@ public abstract class Entity
@@ -56,7 +56,7 @@ index 6d583847f3823468be98793a9afb6fe2961aa37d..0f1ad03731f38872b612cebd494bbade
  
      // Paper start - Share random for entities to make them more random
      public static RandomSource SHARED_RANDOM = new RandomRandomSource();
-@@ -1808,6 +1849,7 @@ public abstract class Entity
+@@ -1782,6 +1823,7 @@ public abstract class Entity
          }
  
          if (xSmaller && z != 0.0) {
@@ -64,7 +64,7 @@ index 6d583847f3823468be98793a9afb6fe2961aa37d..0f1ad03731f38872b612cebd494bbade
              z = this.scanZ(currentBox, z, collisionsVoxel, collisionsBB);
              if (z != 0.0) {
                  currentBox = ca.spottedleaf.moonrise.patches.collisions.CollisionUtil.offsetZ(currentBox, z);
-@@ -1815,6 +1857,11 @@ public abstract class Entity
+@@ -1789,6 +1831,11 @@ public abstract class Entity
          }
  
          if (x != 0.0) {
@@ -77,10 +77,10 @@ index 6d583847f3823468be98793a9afb6fe2961aa37d..0f1ad03731f38872b612cebd494bbade
              if (x != 0.0) {
                  currentBox = ca.spottedleaf.moonrise.patches.collisions.CollisionUtil.offsetX(currentBox, x);
 diff --git a/net/minecraft/world/entity/item/FallingBlockEntity.java b/net/minecraft/world/entity/item/FallingBlockEntity.java
-index ce1fe720ebb443f0275addc02020528c6c6869dc..8f0ec95a21d41151e3697869f081e735eff45331 100644
+index c9bbe2f5275d04dccc0411c6cd52ffedf8c62712..6bd8310eb371dc84a43a9d9d125760a4e432f233 100644
 --- a/net/minecraft/world/entity/item/FallingBlockEntity.java
 +++ b/net/minecraft/world/entity/item/FallingBlockEntity.java
-@@ -305,6 +305,7 @@ public class FallingBlockEntity extends Entity implements me.samsuik.sakura.enti
+@@ -299,6 +299,7 @@ public class FallingBlockEntity extends Entity implements me.samsuik.sakura.enti
              if (effectsBeforeMovement) {
                  this.applyEffectsFromBlocks();
              }

@@ -5,10 +5,10 @@ Subject: [PATCH] Optimise check inside blocks and traverse blocks
 
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 0f1ad03731f38872b612cebd494bbade99bc6550..681ad4ac56accb616bac5fd5a6d363b5ecbd29d0 100644
+index 455b232a19edf910244a2f26aa9cdd479039c6ff..709ad2446a966a79564672d394ecdfc8e04a7a66 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -2129,6 +2129,7 @@ public abstract class Entity
+@@ -2103,6 +2103,7 @@ public abstract class Entity
          if (this.isAffectedByBlocks()) {
              LongSet visitedBlocks = this.visitedBlocks;
              final me.samsuik.sakura.mechanics.MinecraftMechanicsTarget mechanicsTarget = this.mechanicsTarget; // Sakura - configure server mechanics
@@ -16,7 +16,7 @@ index 0f1ad03731f38872b612cebd494bbade99bc6550..681ad4ac56accb616bac5fd5a6d363b5
  
              for (Entity.Movement movement : movements) {
                  Vec3 pos = movement.from;
-@@ -2146,20 +2147,25 @@ public abstract class Entity
+@@ -2120,20 +2121,25 @@ public abstract class Entity
                          double axisMove = delta.get(axis);
                          if (axisMove != 0.0) {
                              Vec3 to = pos.relative(axis.getPositive(), axisMove);
@@ -45,7 +45,7 @@ index 0f1ad03731f38872b612cebd494bbade99bc6550..681ad4ac56accb616bac5fd5a6d363b5
                  }
              }
  
-@@ -2172,7 +2178,8 @@ public abstract class Entity
+@@ -2146,7 +2152,8 @@ public abstract class Entity
          final Vec3 to,
          final InsideBlockEffectApplier.StepBasedCollector effectCollector,
          final LongSet visitedBlocks,
@@ -55,7 +55,7 @@ index 0f1ad03731f38872b612cebd494bbade99bc6550..681ad4ac56accb616bac5fd5a6d363b5
      ) {
          // Sakura start - configure server mechanics
          final me.samsuik.sakura.mechanics.MinecraftMechanicsTarget mechanicsTarget = this.mechanicsTarget;
-@@ -2196,6 +2203,7 @@ public abstract class Entity
+@@ -2170,6 +2177,7 @@ public abstract class Entity
              to,
              deflatedBoundingBoxAtTarget,
              mechanicsTarget, // Sakura - configure server mechanics
@@ -63,7 +63,7 @@ index 0f1ad03731f38872b612cebd494bbade99bc6550..681ad4ac56accb616bac5fd5a6d363b5
              (blockIntersection, iteration) -> {
                  if (!this.isAlive()) {
                      return false;
-@@ -2206,7 +2214,20 @@ public abstract class Entity
+@@ -2180,7 +2188,20 @@ public abstract class Entity
                  }
  
                  iterations.set(iteration);
@@ -86,7 +86,7 @@ index 0f1ad03731f38872b612cebd494bbade99bc6550..681ad4ac56accb616bac5fd5a6d363b5
                      if (debugEntityBlockIntersections) {
                          this.debugBlockIntersection((ServerLevel)this.level(), blockIntersection.immutable(), false, false);
 diff --git a/net/minecraft/world/level/BlockGetter.java b/net/minecraft/world/level/BlockGetter.java
-index 3e52336853f1948cddb64e19b04746c48d37680b..9c7786a03a17dc8d7e4c79fcd46732c263da3ccd 100644
+index 9e7f106bce84f925dbea534b21cf62673ff139b9..e0f0123b7bcf0c802beb96e98573914f64a537a0 100644
 --- a/net/minecraft/world/level/BlockGetter.java
 +++ b/net/minecraft/world/level/BlockGetter.java
 @@ -208,7 +208,7 @@ public interface BlockGetter extends LevelHeightAccessor {

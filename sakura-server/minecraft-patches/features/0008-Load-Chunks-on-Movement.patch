@@ -62,10 +62,10 @@ index fed2a68bf1a9e9a169c0235e129346b9b624170b..b4361dd056b9b8cc94d39e681206081b
      private static TicketType register(final String name, final long timeout, final @TicketType.Flags int flags) {
          return Registry.register(BuiltInRegistries.TICKET_TYPE, name, new TicketType(timeout, flags));
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 8117bbee8a3c50fe05e23c2f71345565370258e7..978fe15bc97ec898fda5e3403d1fec2068a17e75 100644
+index 56e01c2112cfe42740750f470eebe233d3ad1fdb..221436655f810cddd5c04b80a58a64153020f8ae 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -584,6 +584,19 @@ public abstract class Entity
+@@ -579,6 +579,19 @@ public abstract class Entity
          return this.mechanicsTarget;
      }
      // Sakura end - configure server mechanics
@@ -85,7 +85,7 @@ index 8117bbee8a3c50fe05e23c2f71345565370258e7..978fe15bc97ec898fda5e3403d1fec20
  
      public Entity(final EntityType<?> type, final Level level) {
          this.type = type;
-@@ -1807,7 +1820,7 @@ public abstract class Entity
+@@ -1781,7 +1794,7 @@ public abstract class Entity
              collisionBox,
              collisionsVoxel,
              collisionsBB,
@@ -94,7 +94,7 @@ index 8117bbee8a3c50fe05e23c2f71345565370258e7..978fe15bc97ec898fda5e3403d1fec20
              null
          );
  
-@@ -1896,7 +1909,7 @@ public abstract class Entity
+@@ -1870,7 +1883,7 @@ public abstract class Entity
  
          ca.spottedleaf.moonrise.patches.collisions.CollisionUtil.getCollisionsForBlocksOrWorldBorder(
              this.level, (Entity)(Object)this, initialCollisionBox, potentialCollisionsVoxel, potentialCollisionsBB,
@@ -103,7 +103,7 @@ index 8117bbee8a3c50fe05e23c2f71345565370258e7..978fe15bc97ec898fda5e3403d1fec20
          );
          potentialCollisionsBB.addAll(entityAABBs);
          final Vec3 collided = ca.spottedleaf.moonrise.patches.collisions.CollisionUtil.performCollisions(movement, currentBox, potentialCollisionsVoxel, potentialCollisionsBB, this.mechanicsTarget); // Sakura - configure server mechanics
-@@ -5636,13 +5649,14 @@ public abstract class Entity
+@@ -5666,13 +5679,14 @@ public abstract class Entity
      @Override
      public boolean shouldBeSaved() {
          return (this.removalReason == null || this.removalReason.shouldSave())
@@ -120,10 +120,10 @@ index 8117bbee8a3c50fe05e23c2f71345565370258e7..978fe15bc97ec898fda5e3403d1fec20
  
      public boolean mayInteract(final ServerLevel level, final BlockPos pos) {
 diff --git a/net/minecraft/world/entity/item/FallingBlockEntity.java b/net/minecraft/world/entity/item/FallingBlockEntity.java
-index e2faeac492b434b02dd61577f2f86da363b44701..ce1fe720ebb443f0275addc02020528c6c6869dc 100644
+index 63acbe85884efaf58ad585ae28312165bb4966da..c9bbe2f5275d04dccc0411c6cd52ffedf8c62712 100644
 --- a/net/minecraft/world/entity/item/FallingBlockEntity.java
 +++ b/net/minecraft/world/entity/item/FallingBlockEntity.java
-@@ -206,6 +206,7 @@ public class FallingBlockEntity extends Entity implements me.samsuik.sakura.enti
+@@ -204,6 +204,7 @@ public class FallingBlockEntity extends Entity implements me.samsuik.sakura.enti
          this.dropItem = level.sakuraConfig().cannons.sand.dropItems; // Sakura - configure falling blocks dropping items
          this.cannonEntity = true; // Sakura - add cannon entity field
          this.sakuraEntityController = level.sakuraEntityManager.createController(this); // Sakura - optimise cannon entities
@@ -132,10 +132,10 @@ index e2faeac492b434b02dd61577f2f86da363b44701..ce1fe720ebb443f0275addc02020528c
  
      public FallingBlockEntity(final Level level, final double x, final double y, final double z, final BlockState blockState) {
 diff --git a/net/minecraft/world/entity/item/PrimedTnt.java b/net/minecraft/world/entity/item/PrimedTnt.java
-index 1896786656e04c34d1de6111459ecff0dcba7be4..6d64b67384e14083ec44e131ec3f3463602c01e3 100644
+index 2e662b5ded40e3721cc4483bf6675a84684d9647..5b2b0e85e196c1920fce9554c3c4ac92269838db 100644
 --- a/net/minecraft/world/entity/item/PrimedTnt.java
 +++ b/net/minecraft/world/entity/item/PrimedTnt.java
-@@ -163,6 +163,7 @@ public class PrimedTnt extends Entity implements TraceableEntity, me.samsuik.sak
+@@ -162,6 +162,7 @@ public class PrimedTnt extends Entity implements TraceableEntity, me.samsuik.sak
          this.blocksBuilding = true;
          this.cannonEntity = true; // Sakura - add cannon entity field
          this.sakuraEntityController = level.sakuraEntityManager.createController(this); // Sakura - optimise cannon entities
@@ -144,7 +144,7 @@ index 1896786656e04c34d1de6111459ecff0dcba7be4..6d64b67384e14083ec44e131ec3f3463
  
      public PrimedTnt(final Level level, final double x, final double y, final double z, final @Nullable LivingEntity owner) {
 diff --git a/net/minecraft/world/level/chunk/ChunkAccess.java b/net/minecraft/world/level/chunk/ChunkAccess.java
-index 39ea7198f3bbe4525e686504887e0074de80854d..853b46df9f80825d4c51e8cb7966fa9c14a03821 100644
+index 0277e9ed132fd4b2b83e9154366ddd61416ba8a9..a735e6944beaf0e8513f46f448f8f1205c1cef99 100644
 --- a/net/minecraft/world/level/chunk/ChunkAccess.java
 +++ b/net/minecraft/world/level/chunk/ChunkAccess.java
 @@ -140,6 +140,17 @@ public abstract class ChunkAccess implements LightChunk, StructureAccess, BiomeR

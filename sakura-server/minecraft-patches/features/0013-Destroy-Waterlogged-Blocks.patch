@@ -5,10 +5,10 @@ Subject: [PATCH] Destroy Waterlogged Blocks
 
 
 diff --git a/net/minecraft/world/level/ServerExplosion.java b/net/minecraft/world/level/ServerExplosion.java
-index ba724551eb1984415cb006f4d9c5b57ed821d502..ed23cf0748a3c26b797b05da9934e8bae97acbbd 100644
+index 2915bf6b1a4836710a0b15cfe121becf6bf67743..7b0c4fa093db35fdd21de25259ca188ad93e2a96 100644
 --- a/net/minecraft/world/level/ServerExplosion.java
 +++ b/net/minecraft/world/level/ServerExplosion.java
-@@ -378,6 +378,11 @@ public class ServerExplosion implements Explosion {
+@@ -376,6 +376,11 @@ public class ServerExplosion implements Explosion {
              if (material != null && material.replaceBlastResistance() && pos.getY() > this.level.getMinY()) {
                  return Optional.of(material.resistance());
              }
