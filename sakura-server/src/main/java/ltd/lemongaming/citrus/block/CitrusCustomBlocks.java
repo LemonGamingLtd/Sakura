@@ -56,9 +56,9 @@ public final class CitrusCustomBlocks implements CustomBlocks.Service {
             BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
                 .setId(id)
                 .strength(definition.hardness(), definition.blastResistance())
-                .sound(soundsLike.defaultBlockState().getSoundType())
                 .mapColor(soundsLike.defaultMapColor())
                 .lightLevel(state -> lightLevel);
+            properties = soundsLike.defaultBlockState().getSounds().map(properties::sound).orElseGet(properties::noSound);
             if (definition.requiresCorrectTool()) {
                 properties = properties.requiresCorrectToolForDrops();
             }
