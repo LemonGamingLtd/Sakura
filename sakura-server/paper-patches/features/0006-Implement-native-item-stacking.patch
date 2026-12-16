@@ -5,10 +5,10 @@ Subject: [PATCH] Implement native item stacking
 
 
 diff --git a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-index 9ac126b51a739782c76b77676c2a64f417bf1860..10fa4cf25248708297140a81251a416073d214de 100644
+index c997a5c6c6a4c7e4025ca034b50c9cf06183b0de..3881452010fa8bc3d9ef418a5b81c2a2128ec6c7 100644
 --- a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-@@ -789,4 +789,15 @@ public class GlobalConfiguration extends ConfigurationPart {
+@@ -838,4 +838,15 @@ public class GlobalConfiguration extends ConfigurationPart {
              });
          }
      }

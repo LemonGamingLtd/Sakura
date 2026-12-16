@@ -51,10 +51,10 @@ index be91e7125578d79e8cc7ebb38f2a87487f2f8cfe..db162b08a15fa907c37cd4eab436a435
          if (packet == null) {
              return;
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index 4df33dcd7178c32859e5821c6114019518f562be..d7f61e461e8e9f1ccc7293b59eb5da5e61d271ff 100644
+index e4379ed18e4e6edd69655c966c29e0bb86968c2c..b942256285472cc6d858f6ccdb50960896e75ab1 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -2867,9 +2867,11 @@ public class ServerGamePacketListenerImpl
+@@ -2862,9 +2862,11 @@ public class ServerGamePacketListenerImpl
                  trackedCount = this.lastSeenMessages.trackedMessagesCount();
              }
  
